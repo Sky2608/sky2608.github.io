@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=20261228">
-  <script src="./app.js?v=20261228" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261228b">
+  <script src="./app.js?v=20261228b" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,6 +30,8 @@
         <nav class="dock-links" aria-label="Primary">
           <a href="#system">System</a>
           <a href="#work">Work</a>
+          <a href="#decisions">Decisions</a>
+          <a href="#journey">Journey</a>
           <a href="#contact">Contact</a>
         </nav>
 
@@ -68,6 +70,8 @@
     <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
       <a href="#system">System</a>
       <a href="#work">Work</a>
+      <a href="#decisions">Decisions</a>
+      <a href="#journey">Journey</a>
       <a href="#contact">Contact</a>
       <a href="#verify">Verify it’s me</a>
     </nav>
@@ -102,9 +106,9 @@
               </span>
 
               <div class="mode-tabs" role="tablist" aria-label="MCP runtime modes">
-                <button class="mode-tab" type="button" role="tab" id="tab-query" aria-selected="true" aria-controls="mcp-caption-bar" data-mode-tab="query" tabindex="0">Query</button>
-                <button class="mode-tab" type="button" role="tab" id="tab-clarify" aria-selected="false" aria-controls="mcp-caption-bar" data-mode-tab="clarify" tabindex="-1">Clarify</button>
-                <button class="mode-tab" type="button" role="tab" id="tab-guard" aria-selected="false" aria-controls="mcp-caption-bar" data-mode-tab="guard" tabindex="-1">Guard</button>
+                <button class="mode-tab" type="button" role="tab" id="tab-query" aria-selected="true" aria-controls="mcp-telemetry-bar" data-mode-tab="query" tabindex="0">Query</button>
+                <button class="mode-tab" type="button" role="tab" id="tab-clarify" aria-selected="false" aria-controls="mcp-telemetry-bar" data-mode-tab="clarify" tabindex="-1">Clarify</button>
+                <button class="mode-tab" type="button" role="tab" id="tab-guard" aria-selected="false" aria-controls="mcp-telemetry-bar" data-mode-tab="guard" tabindex="-1">Guard</button>
               </div>
             </div>
 
@@ -126,9 +130,15 @@
               </div>
             </div>
 
-            <div class="mcp-caption" id="mcp-caption-bar" role="tabpanel" aria-labelledby="tab-query">
-              <span id="mcp-caption-text">Clean query · Validated SELECT · Verified count returned</span>
-              <span class="mcp-caption-pill" id="mcp-caption-pill" translate="no">PASS</span>
+            <div class="mcp-telemetry" id="mcp-telemetry-bar" role="tabpanel" aria-labelledby="tab-query">
+              <div class="telemetry-row">
+                <span class="telemetry-prompt" id="mcp-prompt-text">Prompt · “Active German filings since 2025”</span>
+                <span class="telemetry-seq" id="mcp-seq" translate="no">READ-ONLY</span>
+              </div>
+              <div class="telemetry-row">
+                <span class="telemetry-verdict" id="mcp-caption-text">SELECT-only · allowlist · row cap</span>
+                <span class="mcp-caption-pill" id="mcp-caption-pill" translate="no">PASS</span>
+              </div>
             </div>
             <p class="sr-only" id="mcp-announcer" aria-live="polite"></p>
           </section>
@@ -137,7 +147,7 @@
         <section class="bento-section" id="work" aria-labelledby="work-heading">
           <div class="section-bar">
             <h2 class="section-title" id="work-heading">Selected work</h2>
-            <span class="section-sub">Names withheld · Architecture over hype</span>
+            <span class="section-sub">Click any project to inspect architecture</span>
           </div>
 
           <div class="bento-grid">
@@ -166,11 +176,17 @@
                 <p class="tile-desc">Leading a team of two with full ownership — modular, client-agnostic <span translate="no">MCP</span> server &amp; native chat UI built for enterprise scale.</p>
               </div>
 
-              <div class="chip-row">
-                <span class="chip" translate="no">MCP</span>
-                <span class="chip" translate="no">Python</span>
-                <span class="chip">LLMs</span>
-                <span class="chip">AI Architecture</span>
+              <div class="tile-foot">
+                <div class="chip-row">
+                  <span class="chip" translate="no">MCP</span>
+                  <span class="chip" translate="no">Python</span>
+                  <span class="chip">LLMs</span>
+                  <span class="chip">AI Architecture</span>
+                </div>
+                <button class="tile-action" type="button" data-case="mcp-production">
+                  <span>Inspect architecture</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
               </div>
             </article>
 
@@ -236,10 +252,15 @@
                 <p class="tile-desc">Natural-language querying over complex legacy relational data with curated domain semantics and EN/DE ground-truth evals.</p>
               </div>
 
-              <div class="chip-row">
-                <span class="chip">Applied Research</span>
-                <span class="chip" translate="no">NL2SQL</span>
-                <span class="chip">Evaluation</span>
+              <div class="tile-foot">
+                <div class="chip-row">
+                  <span class="chip">Applied Research</span>
+                  <span class="chip" translate="no">NL2SQL</span>
+                </div>
+                <button class="tile-action" type="button" data-case="applied-research">
+                  <span>Inspect details</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
               </div>
             </article>
 
@@ -278,37 +299,147 @@
                 <p class="tile-desc">Drop-in behavior spec, guardrails, and planner/verifier/reviewer subagent setup for Claude Code, Cursor, Codex &amp; Gemini CLI.</p>
               </div>
 
-              <div class="chip-row">
-                <span class="chip">AI Agents</span>
-                <span class="chip">Open Source</span>
-                <span class="chip">Workflows</span>
+              <div class="tile-foot">
+                <div class="chip-row">
+                  <span class="chip">AI Agents</span>
+                  <span class="chip">Open Source</span>
+                  <span class="chip">Workflows</span>
+                </div>
+                <button class="tile-action" type="button" data-case="claude-config-template">
+                  <span>Inspect harness</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
               </div>
             </article>
 
-            <div class="tile glass ribbon-tile span-12 reveal">
+            <div class="tile glass stack-ribbon span-12 reveal">
+              <span class="stack-label" translate="no">Core stack</span>
               <div class="ribbon-stack" aria-label="Core technology stack">
                 <span class="chip chip-accent" translate="no">MCP</span>
                 <span class="chip chip-accent">AI Agents</span>
                 <span class="chip chip-accent" translate="no">RAG</span>
+                <span class="chip chip-accent" translate="no">NL2SQL</span>
                 <span class="chip" translate="no">Python</span>
                 <span class="chip" translate="no">PyTorch</span>
+                <span class="chip" translate="no">MLflow</span>
                 <span class="chip" translate="no">SQL</span>
                 <span class="chip" translate="no">AWS</span>
                 <span class="chip" translate="no">Azure AI</span>
                 <span class="chip" translate="no">React</span>
                 <span class="chip" translate="no">CI/CD</span>
               </div>
+            </div>
+          </div>
+        </section>
 
-              <div class="ribbon-path">
-                <span>Accenture SWE (2021–23)</span>
-                <span class="ribbon-sep" aria-hidden="true">→</span>
-                <span>M.Eng. (2026)</span>
-                <span class="ribbon-sep" aria-hidden="true">→</span>
-                <span>Applied AI Lead</span>
-                <span class="ribbon-sep" aria-hidden="true">·</span>
-                <span translate="no">EN / DE / HI / KN</span>
+        <section class="decisions-section" id="decisions" aria-labelledby="decisions-heading">
+          <div class="section-bar">
+            <h2 class="section-title" id="decisions-heading">How I think</h2>
+            <span class="section-sub">Architecture decisions · Transferable principles</span>
+          </div>
+
+          <div class="adr-grid">
+            <article class="glass adr-card reveal" data-tilt>
+              <div class="adr-head">
+                <span class="adr-id" translate="no">ADR-01</span>
+                <span class="adr-tag">Grounding</span>
+              </div>
+              <h3 class="adr-title">Live <span translate="no">MCP</span> tools over static <span translate="no">RAG</span></h3>
+              <p class="adr-summary">Operational enterprise queries demand exact live counts and joins — not approximate chunks over stale copies.</p>
+              <button class="adr-toggle" type="button" aria-expanded="false" aria-controls="adr-detail-1">
+                <span>Read trade-off</span>
+                <span class="adr-chevron" aria-hidden="true">+</span>
+              </button>
+              <div class="adr-detail" id="adr-detail-1">
+                <div class="adr-detail-inner">
+                  <p>Copying sensitive enterprise records into a vector index creates staleness and widens the security perimeter. Live, read-only protocol tools return exact answers while keeping data inside its existing boundary.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="glass adr-card reveal" data-tilt>
+              <div class="adr-head">
+                <span class="adr-id" translate="no">ADR-02</span>
+                <span class="adr-tag">Semantics</span>
+              </div>
+              <h3 class="adr-title">Semantics over raw schema</h3>
+              <p class="adr-summary">Raw table definitions produce confident wrong answers on legacy abbreviations and encoded status fields.</p>
+              <button class="adr-toggle" type="button" aria-expanded="false" aria-controls="adr-detail-2">
+                <span>Read trade-off</span>
+                <span class="adr-chevron" aria-hidden="true">+</span>
+              </button>
+              <div class="adr-detail" id="adr-detail-2">
+                <div class="adr-detail-inner">
+                  <p>Generate structural metadata dynamically from live schemas so it never drifts, while curating institutional business semantics by hand so domain terms resolve unambiguously across English and German.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="glass adr-card reveal" data-tilt>
+              <div class="adr-head">
+                <span class="adr-id" translate="no">ADR-03</span>
+                <span class="adr-tag">Safety</span>
+              </div>
+              <h3 class="adr-title">Validation outside the model</h3>
+              <p class="adr-summary">Prompts are guidance, not security. Every model-generated query is treated as untrusted input.</p>
+              <button class="adr-toggle" type="button" aria-expanded="false" aria-controls="adr-detail-3">
+                <span>Read trade-off</span>
+                <span class="adr-chevron" aria-hidden="true">+</span>
+              </button>
+              <div class="adr-detail" id="adr-detail-3">
+                <div class="adr-detail-inner">
+                  <p>Enforce read-only credentials, table allowlists, statement checks, row caps, and timeouts in deterministic server code outside the LLM — turning silent model mistakes into bounded, auditable verdicts.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="journey-section" id="journey" aria-labelledby="journey-heading">
+          <div class="section-bar">
+            <h2 class="section-title" id="journey-heading">Journey</h2>
+            <span class="section-sub">2021 → Present · Click or use arrow keys</span>
+          </div>
+
+          <div class="glass journey-card reveal">
+            <div class="timeline-track-wrap">
+              <div class="timeline-line" aria-hidden="true">
+                <span class="timeline-fill" id="timeline-fill" style="width: 100%;"></span>
+              </div>
+              <div class="timeline-stops" role="tablist" aria-label="Career trajectory stops">
+                <button class="timeline-stop" type="button" role="tab" id="stop-tab-0" aria-selected="false" aria-controls="journey-panel" data-stop="0" tabindex="-1">
+                  <span class="stop-dot" aria-hidden="true"></span>
+                  <span class="stop-year tabular-nums">2021 – 2023</span>
+                  <span class="stop-role">Software Developer</span>
+                </button>
+                <button class="timeline-stop" type="button" role="tab" id="stop-tab-1" aria-selected="false" aria-controls="journey-panel" data-stop="1" tabindex="-1">
+                  <span class="stop-dot" aria-hidden="true"></span>
+                  <span class="stop-year tabular-nums">2023 – 2026</span>
+                  <span class="stop-role">M.Eng. &amp; Applied Research</span>
+                </button>
+                <button class="timeline-stop" type="button" role="tab" id="stop-tab-2" aria-selected="true" aria-controls="journey-panel" data-stop="2" tabindex="0">
+                  <span class="stop-dot" aria-hidden="true"></span>
+                  <span class="stop-year tabular-nums">2026 – Present</span>
+                  <span class="stop-role">Applied AI Engineer</span>
+                </button>
               </div>
             </div>
+
+            <div class="journey-panel" id="journey-panel" role="tabpanel" aria-labelledby="stop-tab-2">
+              <div class="journey-panel-head">
+                <span class="chip chip-accent" id="journey-period">2026 – Present</span>
+                <span class="journey-org" id="journey-org">Enterprise IP Software · Münster, DE</span>
+              </div>
+              <h3 class="journey-role-title" id="journey-title">Applied AI Engineer &amp; Architecture Lead</h3>
+              <p class="journey-scope" id="journey-scope">Full technical ownership scaling a modular <span translate="no">MCP</span> server &amp; chat UI into pilot while leading a team of two and owning company-wide AI architecture.</p>
+              <div class="chip-row" id="journey-chips">
+                <span class="chip">Team Lead (2)</span>
+                <span class="chip">AI Architecture</span>
+                <span class="chip">Cross-Team Roadmap</span>
+                <span class="chip" translate="no">EN / DE / HI / KN</span>
+              </div>
+            </div>
+            <p class="sr-only" id="journey-announcer" aria-live="polite"></p>
           </div>
         </section>
 
@@ -403,5 +534,49 @@
       </div>
     </footer>
   </div>
+
+  <dialog id="case-sheet" class="case-sheet glass glass-strong" aria-labelledby="sheet-title">
+    <div class="sheet-shell">
+      <header class="sheet-header">
+        <div class="sheet-meta-row">
+          <span class="chip chip-accent" id="sheet-badge">Pilot</span>
+          <span class="tile-date tabular-nums" id="sheet-date">2026 – Present</span>
+        </div>
+        <button class="dock-icon-btn sheet-close" type="button" id="sheet-close" aria-label="Close case study">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <h2 class="sheet-title" id="sheet-title">Production MCP Server</h2>
+      <p class="sheet-subtitle" id="sheet-subtitle"></p>
+
+      <div class="sheet-flow" id="sheet-flow" aria-label="Architecture flow"></div>
+
+      <div class="sheet-sections">
+        <section class="sheet-block">
+          <h3 class="sheet-block-label">Problem</h3>
+          <p id="sheet-problem"></p>
+        </section>
+
+        <section class="sheet-block">
+          <h3 class="sheet-block-label" id="sheet-decisions-label">Architecture decisions</h3>
+          <ul class="sheet-list" id="sheet-decisions"></ul>
+        </section>
+
+        <section class="sheet-block">
+          <h3 class="sheet-block-label" id="sheet-outcome-label">Ownership &amp; scope</h3>
+          <p id="sheet-outcome"></p>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <div class="chip-row" id="sheet-tags"></div>
+        <a class="pill-btn pill-primary pill-btn-sm" id="sheet-cta" href="#" rel="noopener noreferrer nofollow" hidden>Open on GitHub ↗</a>
+      </footer>
+    </div>
+  </dialog>
 </body>
 </html>
