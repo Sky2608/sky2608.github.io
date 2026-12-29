@@ -2,473 +2,437 @@
   'use strict';
 
   const FORM_ENDPOINT = 'https://contact.rakeshpatpalli.com';
+  const TURNSTILE_SITE_KEY = '0x4AAAAAAHGoOBclyLmQy_FD'; // Paste your Cloudflare Turnstile Site Key to enable the anti-bot widget
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FINE_POINTER = window.matchMedia('(pointer: fine)').matches;
 
-  // ── Theme Toggle (Clear Dark ↔ Clear Ice Light) ────────────────────────
+  // ── Real-Time Viscous Fluid Graphics Background (WebGL + 2D Fallback) ──
 
-  const THEME_KEY = 'rp_glass_theme';
-
-  function getCurrentTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-  }
-
-  function applyTheme(theme) {
-    const next = theme === 'light' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    const meta = document.getElementById('meta-theme-color');
-    if (meta) {
-      meta.setAttribute('content', next === 'light' ? '#e7eff8' : '#050a14');
-    }
-    try {
-      window.localStorage.setItem(THEME_KEY, next);
-    } catch {
-      // Ignore storage errors in restricted contexts
-    }
-  }
-
-  function initTheme() {
-    try {
-      const saved = window.localStorage.getItem(THEME_KEY);
-      if (saved === 'light' || saved === 'dark') {
-        applyTheme(saved);
-      }
-    } catch {
-      // Default remains dark
-    }
-
-    const toggle = document.getElementById('theme-toggle');
-    if (!toggle) return;
-    toggle.addEventListener('click', () => {
-      applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
-    });
-  }
-
-  // ── Living Liquid-Light Atmospheric Canvas + Scroll-Linked Depth ───────
-
-  function initAmbientCanvas() {
-    const canvas = document.getElementById('ambient-canvas');
+  function initViscousFluid() {
+    const canvas = document.getElementById('fluid-canvas');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
 
-    let width = 0;
-    let height = 0;
-    let pointerX = 0.5;
-    let pointerY = 0.35;
-    let targetX = 0.5;
-    let targetY = 0.35;
-    let scrollProgress = 0;
+    const MAX_TRAIL = 8;
+    const trail = Array.from({ length: MAX_TRAIL }, () => ({ x: 0.5, y: 0.5, e: 0 }));
+    let ptrX = 0.5;
+    let ptrY = 0.5;
+    let smoothX = 0.5;
+    let smoothY = 0.5;
+    let lastEmitX = 0.5;
+    let lastEmitY = 0.5;
+    let trailIdx = 0;
     let targetScroll = 0;
+    let smoothScroll = 0;
 
-    const orbs = [
-      { bx: 0.18, by: 0.22, r: 0.44, speed: 0.00018, phase: 0.2, dark: [30, 96, 198, 0.58], light: [108, 178, 255, 0.52] },
-      { bx: 0.82, by: 0.18, r: 0.42, speed: 0.00014, phase: 1.9, dark: [34, 168, 206, 0.44], light: [120, 214, 240, 0.48] },
-      { bx: 0.55, by: 0.68, r: 0.48, speed: 0.00012, phase: 3.4, dark: [22, 68, 152, 0.54], light: [176, 210, 250, 0.58] },
-      { bx: 0.16, by: 0.84, r: 0.38, speed: 0.00016, phase: 4.8, dark: [120, 182, 232, 0.24], light: [255, 255, 255, 0.78] },
-      { bx: 0.88, by: 0.82, r: 0.36, speed: 0.00015, phase: 0.8, dark: [44, 128, 188, 0.34], light: [152, 202, 252, 0.44] },
-    ];
-
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function pushTrail(x, y, energy) {
+      const slot = trail[trailIdx];
+      slot.x = x;
+      slot.y = y;
+      slot.e = energy;
+      trailIdx = (trailIdx + 1) % MAX_TRAIL;
     }
 
-    function updateScrollTarget() {
-      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-      targetScroll = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    }
-
-    function drawFrame(t) {
-      const isLight = getCurrentTheme() === 'light';
-      pointerX += (targetX - pointerX) * 0.035;
-      pointerY += (targetY - pointerY) * 0.035;
-      scrollProgress += (targetScroll - scrollProgress) * 0.05;
-
-      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-      if (isLight) {
-        bgGrad.addColorStop(0, '#eaf2fc');
-        bgGrad.addColorStop(0.5, '#dce9f8');
-        bgGrad.addColorStop(1, '#e8f1fb');
-      } else {
-        bgGrad.addColorStop(0, '#040914');
-        bgGrad.addColorStop(0.5, '#071225');
-        bgGrad.addColorStop(1, '#050c19');
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      const minDim = Math.max(width, height);
-      const pxShift = (pointerX - 0.5) * 48;
-      const pyShift = (pointerY - 0.5) * 36;
-
-      orbs.forEach((orb, idx) => {
-        const driftX = Math.sin(t * orb.speed + orb.phase) * width * 0.08;
-        const driftY = Math.cos(t * orb.speed * 0.85 + orb.phase * 1.2) * height * 0.07;
-        const depth = (idx % 3 + 1) * 0.35;
-        const scrollShift = (idx % 2 === 0 ? -1 : 1) * (scrollProgress - 0.5) * height * 0.14 * depth;
-        const cx = orb.bx * width + driftX + pxShift * depth;
-        const cy = orb.by * height + driftY + pyShift * depth + scrollShift;
-        const radius = orb.r * minDim;
-        const [r, g, b, a] = isLight ? orb.light : orb.dark;
-
-        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${a})`);
-        grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(a * 0.34).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
-      });
-    }
-
-    resize();
-    updateScrollTarget();
-    window.addEventListener('resize', () => { resize(); updateScrollTarget(); }, { passive: true });
-
-    if (!REDUCED_MOTION) {
-      window.addEventListener('scroll', updateScrollTarget, { passive: true });
-    }
+    window.addEventListener(
+      'scroll',
+      () => {
+        const docH = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        targetScroll = window.scrollY / docH;
+      },
+      { passive: true }
+    );
 
     if (FINE_POINTER && !REDUCED_MOTION) {
       window.addEventListener(
         'pointermove',
         (event) => {
-          targetX = event.clientX / Math.max(width, 1);
-          targetY = event.clientY / Math.max(height, 1);
+          ptrX = event.clientX / Math.max(window.innerWidth, 1);
+          ptrY = 1 - event.clientY / Math.max(window.innerHeight, 1);
         },
         { passive: true }
       );
     }
 
-    if (REDUCED_MOTION) {
-      drawFrame(0);
-      const observer = new MutationObserver(() => drawFrame(0));
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      return;
+    function updatePhysics() {
+      smoothX += (ptrX - smoothX) * 0.06;
+      smoothY += (ptrY - smoothY) * 0.06;
+      smoothScroll += (targetScroll - smoothScroll) * 0.05;
+
+      const dx = smoothX - lastEmitX;
+      const dy = smoothY - lastEmitY;
+      const speed = Math.hypot(dx, dy);
+      if (speed > 0.008) {
+        pushTrail(smoothX, smoothY, Math.min(1, speed * 14));
+        lastEmitX = smoothX;
+        lastEmitY = smoothY;
+      }
+
+      for (let i = 0; i < MAX_TRAIL; i += 1) {
+        trail[i].e *= 0.955;
+      }
     }
 
-    function loop(ts) {
-      drawFrame(ts);
-      window.requestAnimationFrame(loop);
+    function resizeCanvas() {
+      const scale = Math.min(window.devicePixelRatio || 1, 1.25) * 0.65;
+      const w = Math.max(320, Math.round(window.innerWidth * scale));
+      const h = Math.max(240, Math.round(window.innerHeight * scale));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      return { w, h };
     }
-    window.requestAnimationFrame(loop);
+
+    function startWebGL() {
+      let gl = null;
+      try {
+        gl = canvas.getContext('webgl', {
+          alpha: false,
+          antialias: false,
+          depth: false,
+          stencil: false,
+          powerPreference: 'low-power',
+        });
+      } catch {
+        return false;
+      }
+      if (!gl) return false;
+
+      const vertSrc = `
+        attribute vec2 a_pos;
+        void main() {
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      const fragSrc = `
+        precision highp float;
+        uniform vec2 u_res;
+        uniform float u_time;
+        uniform float u_scroll;
+        uniform vec3 u_trail[8];
+
+        float hash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float amp = 0.52;
+          mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+          for (int i = 0; i < 4; i++) {
+            v += amp * noise(p);
+            p = rot * p * 1.94 + vec2(1.3, 2.1);
+            amp *= 0.5;
+          }
+          return v;
+        }
+
+        float fluidField(vec2 p, float t) {
+          vec2 q = vec2(
+            fbm(p + vec2(0.0, 0.0) + 0.10 * t),
+            fbm(p + vec2(5.2, 1.3) - 0.08 * t)
+          );
+          vec2 r = vec2(
+            fbm(p + 2.35 * q + vec2(1.7, 9.2) + 0.09 * t),
+            fbm(p + 2.35 * q + vec2(8.3, 2.8) - 0.07 * t)
+          );
+          return fbm(p + 2.15 * r + vec2(0.0, -u_scroll * 1.25));
+        }
+
+        void main() {
+          vec2 uv = gl_FragCoord.xy / u_res;
+          float aspect = u_res.x / max(u_res.y, 1.0);
+          vec2 p = (uv - 0.5) * vec2(aspect * 1.9, 1.9);
+          p.y -= u_scroll * 0.9;
+
+          // Viscous pointer wake advection
+          vec2 warp = vec2(0.0);
+          float wakeGlow = 0.0;
+          for (int i = 0; i < 8; i++) {
+            vec3 tr = u_trail[i];
+            if (tr.z > 0.004) {
+              vec2 tp = (tr.xy - 0.5) * vec2(aspect * 1.9, 1.9) - vec2(0.0, u_scroll * 0.9);
+              vec2 d = p - tp;
+              float dist = dot(d, d);
+              float influence = exp(-dist * 3.8) * tr.z;
+              warp += vec2(-d.y, d.x) * influence * 0.55 + d * influence * 0.35;
+              wakeGlow += influence;
+            }
+          }
+
+          vec2 pw = p + warp;
+          float t = u_time;
+
+          // Surface height + finite-difference gradient for glossy liquid highlights
+          float eps = 0.035;
+          float f = fluidField(pw, t);
+          float fx = fluidField(pw + vec2(eps, 0.0), t);
+          float fy = fluidField(pw + vec2(0.0, eps), t);
+          vec2 grad = vec2(fx - f, fy - f) / eps;
+
+          // Secondary ribbon phase for iridescent sheen
+          float band = sin((pw.x * 1.6 - pw.y * 1.2) + f * 6.4 - t * 0.35) * 0.5 + 0.5;
+          float ribbon = smoothstep(0.28, 0.88, f);
+          float violetMix = smoothstep(0.32, 0.86, band * 0.72 + f * 0.42);
+          float roseMix = smoothstep(0.68, 0.97, f + band * 0.16);
+
+          // Luminous Apple porcelain/sapphire/iris/sky/pearl-rose palette
+          vec3 pearl   = vec3(0.955, 0.968, 0.992);
+          vec3 sky     = vec3(0.700, 0.892, 0.992);
+          vec3 sapph   = vec3(0.610, 0.785, 0.990);
+          vec3 iris    = vec3(0.775, 0.720, 0.992);
+          vec3 rose    = vec3(0.965, 0.814, 0.915);
+
+          vec3 col = mix(pearl, sky, smoothstep(0.18, 0.78, f));
+          col = mix(col, sapph, ribbon * 0.52);
+          col = mix(col, iris, violetMix * 0.48);
+          col = mix(col, rose, roseMix * 0.28);
+
+          // Glossy specular ridge highlights from surface normal
+          vec3 normal = normalize(vec3(-grad.x * 0.75, -grad.y * 0.75, 1.0));
+          vec3 lightDir = normalize(vec3(0.38, 0.58, 0.72));
+          float spec = pow(max(dot(reflect(-lightDir, normal), vec3(0.0, 0.0, 1.0)), 0.0), 10.0);
+          float sheen = smoothstep(0.15, 0.95, length(grad) * 0.62);
+
+          col += vec3(0.15, 0.16, 0.18) * spec * 0.75;
+          col += vec3(0.06, 0.08, 0.11) * sheen * 0.45;
+          col = mix(col, vec3(0.99, 0.995, 1.0), clamp(wakeGlow * 0.18, 0.0, 0.22));
+
+          // Keep overall lightness airy & bright for WCAG AA dark text on glass tiles
+          col = mix(col, pearl, 0.24);
+          col = clamp(col, 0.0, 1.0);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      function compile(type, source) {
+        const shader = gl.createShader(type);
+        if (!shader) return null;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      const vs = compile(gl.VERTEX_SHADER, vertSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+      if (!vs || !fs) return false;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      const posLoc = gl.getAttribLocation(prog, 'a_pos');
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const uRes = gl.getUniformLocation(prog, 'u_res');
+      const uTime = gl.getUniformLocation(prog, 'u_time');
+      const uScroll = gl.getUniformLocation(prog, 'u_scroll');
+      const uTrail = gl.getUniformLocation(prog, 'u_trail[0]');
+      const trailData = new Float32Array(MAX_TRAIL * 3);
+
+      let rafId = null;
+      const start = performance.now();
+
+      function renderFrame(now) {
+        const { w, h } = resizeCanvas();
+        gl.viewport(0, 0, w, h);
+
+        updatePhysics();
+        for (let i = 0; i < MAX_TRAIL; i += 1) {
+          trailData[i * 3] = trail[i].x;
+          trailData[i * 3 + 1] = trail[i].y;
+          trailData[i * 3 + 2] = trail[i].e;
+        }
+
+        const elapsed = REDUCED_MOTION ? 6.0 : (now - start) * 0.001 + 6.0;
+        gl.uniform2f(uRes, w, h);
+        gl.uniform1f(uTime, elapsed);
+        gl.uniform1f(uScroll, smoothScroll);
+        gl.uniform3fv(uTrail, trailData);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        if (!REDUCED_MOTION && !document.hidden) {
+          rafId = window.requestAnimationFrame(renderFrame);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function syncVisibility() {
+        if (REDUCED_MOTION) return;
+        if (document.hidden && rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!document.hidden && !rafId) {
+          rafId = window.requestAnimationFrame(renderFrame);
+        }
+      }
+
+      canvas.setAttribute('data-fluid-mode', 'webgl');
+      document.addEventListener('visibilitychange', syncVisibility);
+      window.addEventListener('resize', () => {
+        if (REDUCED_MOTION) renderFrame(performance.now());
+      });
+      renderFrame(performance.now());
+      return true;
+    }
+
+    function start2DFallback() {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      canvas.setAttribute('data-fluid-mode', '2d');
+
+      let rafId = null;
+      const start = performance.now();
+
+      function draw2D(now) {
+        const { w, h } = resizeCanvas();
+        updatePhysics();
+        const t = REDUCED_MOTION ? 0 : (now - start) * 0.00045;
+
+        ctx.fillStyle = '#f3f6fc';
+        ctx.fillRect(0, 0, w, h);
+
+        const blobs = [
+          { x: 0.22 + Math.sin(t * 0.9) * 0.14, y: 0.28 + Math.cos(t * 0.7) * 0.12 - smoothScroll * 0.18, r: 0.52, c: 'rgba(125, 211, 252, 0.34)' },
+          { x: 0.78 + Math.cos(t * 0.8) * 0.15, y: 0.34 + Math.sin(t * 0.65) * 0.14 - smoothScroll * 0.22, r: 0.55, c: 'rgba(167, 139, 250, 0.28)' },
+          { x: 0.5 + Math.sin(t * 0.6 + 1.2) * 0.18, y: 0.72 + Math.cos(t * 0.75) * 0.12 - smoothScroll * 0.15, r: 0.58, c: 'rgba(96, 165, 250, 0.28)' },
+          { x: smoothX, y: 1 - smoothY, r: 0.32, c: 'rgba(245, 184, 218, 0.24)' },
+        ];
+
+        blobs.forEach((b) => {
+          const cx = b.x * w;
+          const cy = b.y * h;
+          const rad = b.r * Math.max(w, h);
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+          g.addColorStop(0, b.c);
+          g.addColorStop(1, 'rgba(243, 246, 252, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        });
+
+        if (!REDUCED_MOTION && !document.hidden) {
+          rafId = window.requestAnimationFrame(draw2D);
+        } else {
+          rafId = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (REDUCED_MOTION) return;
+        if (document.hidden && rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!document.hidden && !rafId) {
+          rafId = window.requestAnimationFrame(draw2D);
+        }
+      });
+
+      draw2D(performance.now());
+    }
+
+    if (!startWebGL()) {
+      start2DFallback();
+    }
   }
 
-  // ── Signature Visual: Live MCP Optical Flow + Telemetry Strip ──────────
+  // ── Plain-English Interactive Flow Strip (#work) ───────────────────────
 
-  const MCP_MODES = {
-    query: {
-      prompt: 'Prompt · “Active German filings since 2025”',
-      seq: 'READ-ONLY',
-      verdict: 'SELECT-only · allowlist · row cap',
-      pill: 'PASS',
-      announce: 'Query mode: clean read-only request verified and answered.',
+  const FLOW_STATES = {
+    everyday: {
+      prompt: '“How many active cases do we have in Germany?”',
+      caption: 'Checks live records read-only and explains how it got the number.',
+      badge: 'VERIFIED',
+      stepStates: ['is-active', 'is-active', 'is-active'],
+      announce: 'Everyday question: verified against live records and answered clearly.',
     },
-    clarify: {
-      prompt: 'Prompt · “Show open cases”',
-      seq: 'SEMANTIC HOLD',
-      verdict: 'Workflow vs. legal status · asks user first',
-      pill: 'CLARIFY',
-      announce: 'Clarify mode: ambiguous request paused at semantic layer before touching data.',
+    unclear: {
+      prompt: '“Show me the open ones”',
+      caption: 'Spots two possible meanings and asks which one you meant before guessing.',
+      badge: 'ASKS FIRST',
+      stepStates: ['is-active', 'is-warn', ''],
+      announce: 'Unclear question: pauses and asks which meaning you intended.',
     },
-    guard: {
-      prompt: 'Prompt · “Delete closed records”',
-      seq: 'SHIELD ACTIVE',
-      verdict: 'Write intent rejected · 0 DB calls',
-      pill: 'BLOCKED',
-      announce: 'Guard mode: write attempt deflected at read-only shield with zero database calls.',
+    unsafe: {
+      prompt: '“Delete old records”',
+      caption: 'Read-only by design — blocked automatically with zero changes made.',
+      badge: 'BLOCKED',
+      stepStates: ['is-active', 'is-block', ''],
+      announce: 'Unsafe request: blocked automatically with zero changes made.',
     },
   };
 
-  function initMcpVisualizer() {
-    const stage = document.getElementById('system');
-    const canvas = document.getElementById('mcp-canvas');
-    const tabs = Array.from(document.querySelectorAll('[data-mode-tab]'));
-    const telemetryBar = document.getElementById('mcp-telemetry-bar');
-    const promptText = document.getElementById('mcp-prompt-text');
-    const seqText = document.getElementById('mcp-seq');
-    const captionText = document.getElementById('mcp-caption-text');
-    const captionPill = document.getElementById('mcp-caption-pill');
-    const announcer = document.getElementById('mcp-announcer');
+  function initFlowStrip() {
+    const strip = document.getElementById('flow-strip');
+    const tabs = Array.from(document.querySelectorAll('[data-flow-tab]'));
+    const body = document.getElementById('flow-body');
+    const promptEl = document.getElementById('flow-prompt');
+    const captionEl = document.getElementById('flow-caption');
+    const badgeEl = document.getElementById('flow-badge');
+    const announcer = document.getElementById('flow-announcer');
+    const stepEls = [
+      document.getElementById('fstep-ask'),
+      document.getElementById('fstep-check'),
+      document.getElementById('fstep-answer'),
+    ];
 
-    if (!stage || !canvas || !tabs.length) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!strip || !tabs.length || !body) return;
 
-    let mode = 'query';
-    let width = 0;
-    let height = 0;
-    const packets = [];
-    const ripples = [];
-    let spawnClock = 0;
-    let corePulse = 0;
+    function selectFlow(key, btn, moveFocus) {
+      const data = FLOW_STATES[key];
+      if (!data) return;
 
-    function resize() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(rect.width, 1);
-      height = Math.max(rect.height, 1);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+      strip.setAttribute('data-flow', key);
+      promptEl.textContent = data.prompt;
+      captionEl.textContent = data.caption;
+      badgeEl.textContent = data.badge;
+      body.setAttribute('aria-labelledby', btn.id);
+      if (announcer) announcer.textContent = data.announce;
 
-    function evalBezier(p0, p1, p2, p3, t) {
-      const u = 1 - t;
-      return {
-        x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
-        y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
-      };
-    }
-
-    function getGeometry() {
-      const compact = width <= 520;
-      const lx = compact ? width * 0.16 : width * 0.13;
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-      const rx = compact ? width * 0.85 : width * 0.87;
-      const ringR = compact ? 42 : 60;
-      const inputs = [
-        { x: lx, y: height * (compact ? 0.22 : 0.24) },
-        { x: lx, y: height * 0.5 },
-        { x: lx, y: height * (compact ? 0.78 : 0.76) },
-      ];
-      return {
-        inputs,
-        core: { x: cx, y: cy, r: ringR },
-        data: { x: rx, y: cy },
-      };
-    }
-
-    function spawnPacket(laneOverride) {
-      const lane = typeof laneOverride === 'number' ? laneOverride : Math.floor(Math.random() * 3);
-      packets.push({
-        lane,
-        t: 0,
-        speed: mode === 'guard' ? 0.0155 : 0.0115 + Math.random() * 0.003,
-        phase: 'in',
-        kind: mode,
-      });
-    }
-
-    function drawCurves(g, isLight) {
-      const baseStroke = isLight ? 'rgba(18, 68, 128, 0.24)' : 'rgba(170, 214, 255, 0.2)';
-      ctx.lineWidth = 1.4;
-
-      g.inputs.forEach((pt) => {
-        ctx.beginPath();
-        ctx.moveTo(pt.x, pt.y);
-        ctx.bezierCurveTo(
-          pt.x + (g.core.x - pt.x) * 0.52,
-          pt.y,
-          g.core.x - (g.core.x - pt.x) * 0.42,
-          g.core.y,
-          g.core.x,
-          g.core.y
-        );
-        ctx.strokeStyle = baseStroke;
-        ctx.stroke();
+      stepEls.forEach((el, idx) => {
+        if (!el) return;
+        el.className = 'flow-step';
+        if (data.stepStates[idx]) el.classList.add(data.stepStates[idx]);
       });
 
-      ctx.beginPath();
-      ctx.moveTo(g.core.x, g.core.y);
-      ctx.lineTo(g.data.x, g.data.y);
-      ctx.strokeStyle =
-        mode === 'guard'
-          ? isLight
-            ? 'rgba(179, 50, 36, 0.16)'
-            : 'rgba(255, 156, 142, 0.18)'
-          : baseStroke;
-      ctx.stroke();
-    }
-
-    function drawCoreRings(g, ts, isLight) {
-      const accent =
-        mode === 'guard'
-          ? isLight ? '179, 50, 36' : '255, 156, 142'
-          : mode === 'clarify'
-            ? isLight ? '154, 96, 14' : '243, 201, 139'
-            : isLight ? '15, 98, 181' : '114, 225, 242';
-
-      // Reactive core glow pulse when a packet hits or deflects
-      if (corePulse > 0.01) {
-        const pulseGrad = ctx.createRadialGradient(g.core.x, g.core.y, g.core.r * 0.5, g.core.x, g.core.y, g.core.r * 1.9);
-        pulseGrad.addColorStop(0, `rgba(${accent}, ${(corePulse * 0.28).toFixed(3)})`);
-        pulseGrad.addColorStop(1, `rgba(${accent}, 0)`);
-        ctx.fillStyle = pulseGrad;
-        ctx.beginPath();
-        ctx.arc(g.core.x, g.core.y, g.core.r * 1.9, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      const compactRing = width <= 520;
-      ctx.save();
-      ctx.translate(g.core.x, g.core.y);
-      ctx.rotate(ts * (mode === 'guard' ? -0.0005 : 0.00045));
-      ctx.beginPath();
-      ctx.arc(0, 0, g.core.r + (compactRing ? 7 : 12), 0, Math.PI * 2);
-      ctx.setLineDash([7, 9]);
-      ctx.strokeStyle = `rgba(${accent}, ${isLight ? 0.46 : 0.48})`;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
-
-      const breath = 1 + Math.sin(ts * 0.0022) * 0.06;
-      ctx.beginPath();
-      ctx.arc(g.core.x, g.core.y, g.core.r * breath + 2, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${accent}, ${isLight ? 0.28 : 0.26})`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    function drawPacketDot(x, y, rgb, alpha, radius) {
-      const grad = ctx.createRadialGradient(x, y, 0, x, y, radius * 3.4);
-      grad.addColorStop(0, `rgba(${rgb}, ${alpha})`);
-      grad.addColorStop(0.35, `rgba(${rgb}, ${(alpha * 0.55).toFixed(3)})`);
-      grad.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(x, y, radius * 3.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-      ctx.beginPath();
-      ctx.arc(x, y, Math.max(2.2, radius * 0.65), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function render(ts, advance) {
-      ctx.clearRect(0, 0, width, height);
-      const isLight = getCurrentTheme() === 'light';
-      const g = getGeometry();
-
-      if (advance) {
-        corePulse *= 0.92;
-      }
-
-      drawCurves(g, isLight);
-      drawCoreRings(g, ts, isLight);
-
-      if (advance) {
-        spawnClock += 1;
-        const interval = mode === 'guard' ? 56 : 44;
-        if (spawnClock >= interval) {
-          spawnClock = 0;
-          spawnPacket();
-        }
-      }
-
-      for (let i = ripples.length - 1; i >= 0; i -= 1) {
-        const rp = ripples[i];
-        if (advance) {
-          rp.r += rp.speed;
-          rp.alpha -= rp.fade;
-        }
-        if (rp.alpha <= 0) {
-          ripples.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${rp.rgb}, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = rp.lw;
-        ctx.stroke();
-      }
-
-      for (let i = packets.length - 1; i >= 0; i -= 1) {
-        const p = packets[i];
-        const start = g.inputs[p.lane];
-        const cp1 = { x: start.x + (g.core.x - start.x) * 0.52, y: start.y };
-        const cp2 = { x: g.core.x - (g.core.x - start.x) * 0.42, y: g.core.y };
-
-        const rgb =
-          p.kind === 'guard'
-            ? isLight ? '179, 50, 36' : '255, 138, 122'
-            : p.kind === 'clarify'
-              ? isLight ? '168, 102, 12' : '245, 206, 138'
-              : isLight ? '15, 98, 181' : '114, 225, 242';
-
-        let pos;
-        if (p.phase === 'in') {
-          if (advance) p.t += p.speed;
-          const stopT = p.kind === 'guard' ? 0.69 : 0.98;
-          pos = evalBezier(start, cp1, cp2, g.core, Math.min(p.t, 1));
-          drawPacketDot(pos.x, pos.y, rgb, 0.95, 4.5);
-
-          if (p.t >= stopT) {
-            corePulse = Math.min(1, corePulse + 0.72);
-            if (p.kind === 'guard') {
-              ripples.push({ x: pos.x, y: pos.y, r: 6, speed: 1.5, alpha: 0.92, fade: 0.028, lw: 2.2, rgb });
-              packets.splice(i, 1);
-            } else if (p.kind === 'clarify') {
-              ripples.push({ x: g.core.x, y: g.core.y, r: g.core.r * 0.85, speed: 1.15, alpha: 0.78, fade: 0.022, lw: 1.8, rgb });
-              p.phase = 'return';
-              p.t = 0.92;
-            } else {
-              p.phase = 'out';
-              p.t = 0;
-              ripples.push({ x: g.core.x, y: g.core.y, r: g.core.r * 0.88, speed: 1.0, alpha: 0.55, fade: 0.02, lw: 1.4, rgb });
-            }
-          }
-        } else if (p.phase === 'out') {
-          if (advance) p.t += p.speed * 1.18;
-          const x = g.core.x + (g.data.x - g.core.x) * p.t;
-          const y = g.core.y;
-          drawPacketDot(x, y, rgb, Math.max(0, 1 - p.t * 0.2), 4.6);
-          if (p.t >= 1) {
-            ripples.push({ x: g.data.x, y: g.data.y, r: 10, speed: 0.9, alpha: 0.5, fade: 0.022, lw: 1.3, rgb });
-            packets.splice(i, 1);
-          }
-        } else if (p.phase === 'return') {
-          if (advance) p.t -= p.speed * 0.95;
-          pos = evalBezier(start, cp1, cp2, g.core, Math.max(p.t, 0));
-          drawPacketDot(pos.x, pos.y, rgb, 0.88, 4.0);
-          if (p.t <= 0) {
-            packets.splice(i, 1);
-          }
-        }
-      }
-    }
-
-    function setMode(nextMode, tabEl, moveFocus) {
-      if (!MCP_MODES[nextMode]) return;
-      mode = nextMode;
-      stage.setAttribute('data-mode', nextMode);
-      const info = MCP_MODES[nextMode];
-      promptText.textContent = info.prompt;
-      seqText.textContent = info.seq;
-      captionText.textContent = info.verdict;
-      captionPill.textContent = info.pill;
-      telemetryBar.setAttribute('aria-labelledby', tabEl.id);
-      if (announcer) announcer.textContent = info.announce;
-
-      tabs.forEach((btn) => {
-        const selected = btn === tabEl;
-        btn.setAttribute('aria-selected', String(selected));
-        btn.setAttribute('tabindex', selected ? '0' : '-1');
+      tabs.forEach((t) => {
+        const selected = t === btn;
+        t.setAttribute('aria-selected', String(selected));
+        t.setAttribute('tabindex', selected ? '0' : '-1');
       });
-      if (moveFocus) tabEl.focus();
 
-      packets.length = 0;
-      ripples.length = 0;
-      corePulse = 0.8;
-      spawnPacket(0);
-      spawnPacket(1);
-      spawnPacket(2);
-      if (REDUCED_MOTION) {
-        packets.forEach((p, idx) => { p.t = idx === 1 ? 0.52 : 0.3; });
-        render(0, false);
-      }
+      if (moveFocus) btn.focus();
     }
 
     tabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => setMode(tab.getAttribute('data-mode-tab'), tab, false));
+      tab.addEventListener('click', () => selectFlow(tab.getAttribute('data-flow-tab'), tab, false));
       tab.addEventListener('keydown', (event) => {
         let next = -1;
         if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
@@ -477,32 +441,133 @@
         else if (event.key === 'End') next = tabs.length - 1;
         if (next < 0) return;
         event.preventDefault();
-        setMode(tabs[next].getAttribute('data-mode-tab'), tabs[next], true);
+        selectFlow(tabs[next].getAttribute('data-flow-tab'), tabs[next], true);
       });
     });
-
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-    spawnPacket(0);
-    spawnPacket(1);
-
-    if (REDUCED_MOTION) {
-      packets[0].t = 0.42;
-      packets[1].t = 0.72;
-      render(0, false);
-      const observer = new MutationObserver(() => render(0, false));
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      return;
-    }
-
-    function loop(ts) {
-      render(ts, true);
-      window.requestAnimationFrame(loop);
-    }
-    window.requestAnimationFrame(loop);
   }
 
-  // ── Liquid Glass Case-Study Sheets (<dialog>) ──────────────────────────
+  // ── Interactive Career Path Tabs (#about) ──────────────────────────────
+
+  const JOURNEY_ITEMS = [
+    {
+      title: 'Software Developer',
+      where: 'Accenture · Bengaluru',
+      text: 'Built, tested, and kept enterprise software running smoothly across regular release cycles — working with relational databases, cloud deployments on AWS, and cross-functional teams.',
+    },
+    {
+      title: 'M.Eng. & Applied AI Research',
+      where: 'Germany · 2023 – 2026',
+      text: 'Completed a Master’s in Business Intelligence & Data Analytics (building on a B.Tech + CS Minor), focusing my thesis on helping everyday users query complex business data safely in English and German.',
+    },
+    {
+      title: 'Applied AI Engineer & Architecture Lead',
+      where: 'Enterprise IP Software · Münster (Hybrid)',
+      text: 'Leading a team of two to turn a research prototype into a dependable AI assistant that works in plain language — while guiding how AI fits into the company’s broader software roadmap.',
+    },
+  ];
+
+  function initJourneyTabs() {
+    const tabs = Array.from(document.querySelectorAll('[data-stop]'));
+    const panel = document.getElementById('journey-detail');
+    const titleEl = document.getElementById('jd-title');
+    const whereEl = document.getElementById('jd-where');
+    const textEl = document.getElementById('jd-text');
+    const announcer = document.getElementById('journey-announcer');
+
+    if (!tabs.length || !panel) return;
+    let timer = null;
+
+    function selectStop(index, moveFocus) {
+      const data = JOURNEY_ITEMS[index];
+      const activeBtn = tabs[index];
+      if (!data || !activeBtn) return;
+
+      tabs.forEach((btn, idx) => {
+        const selected = idx === index;
+        btn.setAttribute('aria-selected', String(selected));
+        btn.setAttribute('tabindex', selected ? '0' : '-1');
+      });
+
+      panel.setAttribute('aria-labelledby', activeBtn.id);
+      if (moveFocus) activeBtn.focus();
+
+      const apply = () => {
+        titleEl.textContent = data.title;
+        whereEl.textContent = data.where;
+        textEl.textContent = data.text;
+        if (announcer) announcer.textContent = `${data.title} — ${data.where}`;
+      };
+
+      if (REDUCED_MOTION) {
+        apply();
+        return;
+      }
+
+      if (timer) window.clearTimeout(timer);
+      panel.classList.add('is-switching');
+      timer = window.setTimeout(() => {
+        apply();
+        panel.classList.remove('is-switching');
+        timer = null;
+      }, 90);
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectStop(idx, false));
+      tab.addEventListener('keydown', (event) => {
+        let next = -1;
+        if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        if (next < 0) return;
+        event.preventDefault();
+        selectStop(next, true);
+      });
+    });
+  }
+
+  // ── Beyond Work Category Filter (#beyond) ──────────────────────────────
+
+  function initBeyondFilter() {
+    const pills = Array.from(document.querySelectorAll('[data-filter]'));
+    const cards = Array.from(document.querySelectorAll('[data-category]'));
+    if (!pills.length || !cards.length) return;
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const filter = pill.getAttribute('data-filter');
+        pills.forEach((p) => {
+          const active = p === pill;
+          p.classList.toggle('is-active', active);
+          p.setAttribute('aria-pressed', String(active));
+        });
+
+        cards.forEach((card) => {
+          const match = filter === 'all' || card.getAttribute('data-category') === filter;
+          card.hidden = !match;
+        });
+      });
+    });
+  }
+
+  // ── Collapsible Engineering Principles (#work) ─────────────────────────
+
+  function initPrinciples() {
+    const toggles = Array.from(document.querySelectorAll('.principle-toggle'));
+    toggles.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.principle-card');
+        if (!card) return;
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        const next = !expanded;
+        btn.setAttribute('aria-expanded', String(next));
+        card.classList.toggle('is-open', next);
+      });
+    });
+  }
+
+  // ── Technical Deep-Dive Modal Sheet (<dialog>) ─────────────────────────
 
   const CASE_STUDIES = {
     'mcp-production': {
@@ -511,9 +576,9 @@
       title: 'Production MCP server & chat interface',
       subtitle: 'Scaling an enterprise natural-language interface from research prototype to customer-facing pilot with full technical ownership.',
       steps: [
-        'Any MCP Client / Chat UI',
-        'Modular MCP Server',
-        'Semantics + Policy Guard',
+        'Client / Chat UI',
+        'MCP Server',
+        'Semantics + Guard',
         'Read-Only Data',
       ],
       problem: 'Domain users in enterprise IP management software spend significant time translating everyday questions into nested filter forms, internal codes, and static reports — while off-the-shelf AI wrappers hallucinate silently on complex schemas.',
@@ -521,7 +586,7 @@
       decisions: [
         'Client-agnostic MCP server paired with its own native chat interface so customers can query through our UI or any MCP-compatible AI client.',
         'Strict separation between dynamically generated live metadata (always current as schemas evolve) and curated business semantics (institutional rules that cannot be guessed).',
-        'Defence-in-depth read-only guardrails outside the model: statement validation, allowlists, bounded row caps, and database-side timeouts.',
+        'Defense-in-depth read-only guardrails outside the model: statement validation, allowlists, bounded row caps, and database-side timeouts.',
       ],
       outcomeLabel: 'Ownership & scope',
       outcome: 'Leading a team of two engineers with end-to-end ownership of architecture, reliability, security hardening, and pilot rollout — while partnering with cross-functional teams on upcoming AI initiatives beyond the initial release.',
@@ -635,7 +700,7 @@
       elTags.textContent = '';
       data.tags.forEach((tag) => {
         const span = document.createElement('span');
-        span.className = 'chip';
+        span.className = 'dc-pill';
         span.textContent = tag;
         elTags.appendChild(span);
       });
@@ -682,174 +747,60 @@
     });
   }
 
-  // ── Expandable Architecture Decision Cards (#decisions) ────────────────
+  // ── Flashy Glass Specular Flare & 3D Micro-Tilt ────────────────────────
 
-  function initAdrCards() {
-    const toggles = Array.from(document.querySelectorAll('.adr-toggle'));
-    toggles.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const card = btn.closest('.adr-card');
-        if (!card) return;
-        const expanded = btn.getAttribute('aria-expanded') === 'true';
-        const next = !expanded;
-        btn.setAttribute('aria-expanded', String(next));
-        card.classList.toggle('is-open', next);
-        const label = btn.querySelector('span');
-        if (label) label.textContent = next ? 'Hide trade-off' : 'Read trade-off';
-      });
-    });
-  }
-
-  // ── Interactive Career Trajectory Timeline (#journey) ──────────────────
-
-  const JOURNEY_STOPS = [
-    {
-      period: '2021 – 2023',
-      org: 'Accenture · Bengaluru',
-      title: 'Software Developer',
-      scope: 'Built, tested, and maintained enterprise software in Agile/Scrum teams across CI/CD release cycles, owning relational data workflows and cloud deployments.',
-      chips: ['Relational SQL & MySQL', 'AWS Production Deployments', 'CI/CD & Enterprise SWE'],
-      fill: '0%',
-    },
-    {
-      period: '2023 – 2026',
-      org: 'Germany · Applied AI Research',
-      title: 'M.Eng. & Applied AI Research',
-      scope: 'Completed M.Eng. in Business Intelligence & Data Analytics (building on B.Tech + CS Minor), culminating in applied MCP research over enterprise relational data.',
-      chips: ['Design Science Research', 'Bilingual EN/DE Evals', 'AI Skills Fest 2026', 'API Security'],
-      fill: '50%',
-    },
-    {
-      period: '2026 – Present',
-      org: 'Enterprise IP Software · Münster, DE',
-      title: 'Applied AI Engineer & Architecture Lead',
-      scope: 'Full technical ownership scaling a modular MCP server & chat UI into pilot while leading a team of two and owning company-wide AI architecture.',
-      chips: ['Team Lead (2)', 'AI Architecture', 'Cross-Team Roadmap', 'EN / DE / HI / KN'],
-      fill: '100%',
-    },
-  ];
-
-  function initJourney() {
-    const stops = Array.from(document.querySelectorAll('[data-stop]'));
-    const panel = document.getElementById('journey-panel');
-    const fill = document.getElementById('timeline-fill');
-    const periodEl = document.getElementById('journey-period');
-    const orgEl = document.getElementById('journey-org');
-    const titleEl = document.getElementById('journey-title');
-    const scopeEl = document.getElementById('journey-scope');
-    const chipsEl = document.getElementById('journey-chips');
-    const announcer = document.getElementById('journey-announcer');
-
-    if (!stops.length || !panel) return;
-    let switchTimer = null;
-
-    function selectStop(index, moveFocus) {
-      const data = JOURNEY_STOPS[index];
-      const activeBtn = stops[index];
-      if (!data || !activeBtn) return;
-
-      stops.forEach((btn, idx) => {
-        const selected = idx === index;
-        btn.setAttribute('aria-selected', String(selected));
-        btn.setAttribute('tabindex', selected ? '0' : '-1');
-      });
-
-      panel.setAttribute('aria-labelledby', activeBtn.id);
-      if (fill) fill.style.width = data.fill;
-      if (moveFocus) activeBtn.focus();
-
-      const apply = () => {
-        periodEl.textContent = data.period;
-        orgEl.textContent = data.org;
-        titleEl.textContent = data.title;
-        scopeEl.textContent = data.scope;
-        chipsEl.textContent = '';
-        data.chips.forEach((label) => {
-          const span = document.createElement('span');
-          span.className = 'chip';
-          span.textContent = label;
-          chipsEl.appendChild(span);
-        });
-        if (announcer) announcer.textContent = `${data.period}: ${data.title}`;
-      };
-
-      if (REDUCED_MOTION) {
-        apply();
-        return;
-      }
-
-      if (switchTimer) window.clearTimeout(switchTimer);
-      panel.classList.add('is-switching');
-      switchTimer = window.setTimeout(() => {
-        apply();
-        panel.classList.remove('is-switching');
-        switchTimer = null;
-      }, 95);
-    }
-
-    stops.forEach((btn, idx) => {
-      btn.addEventListener('click', () => selectStop(idx, false));
-      btn.addEventListener('keydown', (event) => {
-        let next = -1;
-        if (event.key === 'ArrowRight') next = (idx + 1) % stops.length;
-        else if (event.key === 'ArrowLeft') next = (idx - 1 + stops.length) % stops.length;
-        else if (event.key === 'Home') next = 0;
-        else if (event.key === 'End') next = stops.length - 1;
-        if (next < 0) return;
-        event.preventDefault();
-        selectStop(next, true);
-      });
-    });
-  }
-
-  // ── Cursor-Reactive Liquid Specular Sheen + Gentle Micro-Tilt ──────────
-
-  function initGlassOptics() {
+  function initFlashyGlass() {
     if (!FINE_POINTER || REDUCED_MOTION) return;
-    const tiles = Array.from(document.querySelectorAll('[data-tilt]'));
+    const cards = Array.from(document.querySelectorAll('[data-sheen]'));
 
-    tiles.forEach((el) => {
-      let rafId = null;
-      let latestEvent = null;
+    cards.forEach((card) => {
+      const canTilt =
+        card.classList.contains('glass-preview') ||
+        card.classList.contains('dark-card') ||
+        card.classList.contains('light-card') ||
+        card.classList.contains('stat-card');
 
-      function apply() {
-        rafId = null;
-        if (!latestEvent) return;
-        const rect = el.getBoundingClientRect();
-        const x = latestEvent.clientX - rect.left;
-        const y = latestEvent.clientY - rect.top;
-        const px = Math.max(0, Math.min(1, x / Math.max(rect.width, 1)));
-        const py = Math.max(0, Math.min(1, y / Math.max(rect.height, 1)));
+      let raf = null;
+      let ev = null;
+      card.addEventListener('pointermove', (event) => {
+        ev = event;
+        if (raf) return;
+        raf = window.requestAnimationFrame(() => {
+          raf = null;
+          if (!ev) return;
+          const r = card.getBoundingClientRect();
+          const px = ev.clientX - r.left;
+          const py = ev.clientY - r.top;
+          card.style.setProperty('--mx', `${px.toFixed(1)}px`);
+          card.style.setProperty('--my', `${py.toFixed(1)}px`);
+          card.style.setProperty('--so', '1');
 
-        el.style.setProperty('--mx', `${x.toFixed(1)}px`);
-        el.style.setProperty('--my', `${y.toFixed(1)}px`);
-        el.style.setProperty('--sheen-op', '1');
-
-        const rx = (0.5 - py) * 3.0;
-        const ry = (px - 0.5) * 3.0;
-        el.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-      }
-
-      el.addEventListener('pointermove', (event) => {
-        latestEvent = event;
-        if (!rafId) rafId = window.requestAnimationFrame(apply);
+          if (canTilt && r.width > 0 && r.height > 0) {
+            const nx = (px / r.width - 0.5) * 2;
+            const ny = (py / r.height - 0.5) * 2;
+            card.style.setProperty('--rx', `${(-ny * 3.2).toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${(nx * 3.2).toFixed(2)}deg`);
+          }
+        });
       });
-
-      el.addEventListener('pointerleave', () => {
-        latestEvent = null;
-        if (rafId) {
-          window.cancelAnimationFrame(rafId);
-          rafId = null;
+      card.addEventListener('pointerleave', () => {
+        ev = null;
+        if (raf) {
+          window.cancelAnimationFrame(raf);
+          raf = null;
         }
-        el.style.setProperty('--sheen-op', '0');
-        el.style.transform = '';
+        card.style.setProperty('--so', '0');
+        if (canTilt) {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        }
       });
     });
   }
 
-  // ── Fluid Scroll Reveal ────────────────────────────────────────────────
+  // ── Calm Scroll Reveal ─────────────────────────────────────────────────
 
-  function initScrollReveal() {
+  function initReveal() {
     const items = Array.from(document.querySelectorAll('.reveal'));
     if (!items.length) return;
     if (REDUCED_MOTION || !('IntersectionObserver' in window)) {
@@ -909,10 +860,10 @@
     });
   }
 
-  // ── Active Dock Link Highlight ─────────────────────────────────────────
+  // ── Active Nav Highlight ───────────────────────────────────────────────
 
   function initActiveNav() {
-    const links = Array.from(document.querySelectorAll('.dock-links a[href^="#"]'));
+    const links = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
     if (!links.length || !('IntersectionObserver' in window)) return;
     const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
     const ratios = new Map();
@@ -942,6 +893,78 @@
     sections.forEach((s) => observer.observe(s));
   }
 
+  // ── Cloudflare Turnstile Anti-Bot Helper ───────────────────────────────
+
+  function initTurnstile() {
+    const wrap = document.getElementById('turnstile-wrap');
+    const mount = document.getElementById('turnstile-widget');
+    const errEl = document.getElementById('err-turnstile');
+    if (!TURNSTILE_SITE_KEY || !wrap || !mount) {
+      return {
+        enabled: false,
+        getToken: () => '',
+        setError: () => { },
+        reset: () => { },
+      };
+    }
+
+    let token = '';
+    let widgetId = null;
+    wrap.hidden = false;
+
+    function setError(text) {
+      if (errEl) errEl.textContent = text;
+    }
+
+    function renderWidget() {
+      if (!window.turnstile || widgetId !== null) return;
+      widgetId = window.turnstile.render(mount, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: 'light',
+        callback: (t) => {
+          token = t || '';
+          setError('');
+        },
+        'expired-callback': () => {
+          token = '';
+        },
+        'error-callback': () => {
+          token = '';
+          setError('Verification could not load — refresh and try again.');
+        },
+      });
+    }
+
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      const existing = document.querySelector('script[data-turnstile]');
+      if (existing) {
+        existing.addEventListener('load', renderWidget, { once: true });
+      } else {
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.setAttribute('data-turnstile', 'true');
+        script.addEventListener('load', renderWidget, { once: true });
+        document.head.appendChild(script);
+      }
+    }
+
+    return {
+      enabled: true,
+      getToken: () => token,
+      setError,
+      reset: () => {
+        token = '';
+        if (window.turnstile && widgetId !== null) {
+          window.turnstile.reset(widgetId);
+        }
+      },
+    };
+  }
+
   // ── Contact Form Validation & Worker Submission ────────────────────────
 
   function initContactForm() {
@@ -951,6 +974,9 @@
     const statusEl = document.getElementById('form-status');
     const sendAnother = document.getElementById('send-another');
     if (!form || !successBox || !submitBtn || !statusEl) return;
+
+    const turnstile = initTurnstile();
+    let loadedAt = Date.now();
 
     const fields = [
       { input: document.getElementById('rp-name'), error: document.getElementById('err-name'), msg: 'Enter your name.' },
@@ -990,11 +1016,41 @@
         return;
       }
 
+      const messageVal = form.elements.message.value.trim();
+      const linkMatches = messageVal.match(/(?:https?:\/\/|www\.)\S+/gi) || [];
+      if (linkMatches.length >= 3) {
+        setErr(fields[2], 'Please remove extra links before sending.');
+        fields[2].input.focus();
+        statusEl.textContent = 'Too many links in message.';
+        return;
+      }
+
+      const honeypotVal = form.elements.website ? form.elements.website.value.trim() : '';
+      if (honeypotVal) {
+        form.reset();
+        form.hidden = true;
+        successBox.hidden = false;
+        statusEl.textContent = '';
+        successBox.setAttribute('tabindex', '-1');
+        successBox.focus();
+        return;
+      }
+
+      const turnstileToken = turnstile.getToken();
+      if (turnstile.enabled && !turnstileToken) {
+        turnstile.setError('Complete the verification check first.');
+        statusEl.textContent = 'Complete the verification check above.';
+        return;
+      }
+      turnstile.setError('');
+
       const payload = {
         name: form.elements.name.value.trim(),
         reply: form.elements.reply.value.trim(),
-        message: form.elements.message.value.trim(),
+        message: messageVal,
         website: form.elements.website ? form.elements.website.value : '',
+        elapsedMs: Date.now() - loadedAt,
+        ...(turnstile.enabled ? { turnstileToken } : {}),
       };
 
       submitBtn.disabled = true;
@@ -1019,6 +1075,7 @@
         }
 
         form.reset();
+        turnstile.reset();
         form.hidden = true;
         successBox.hidden = false;
         statusEl.textContent = '';
@@ -1027,8 +1084,11 @@
       } catch {
         statusEl.textContent = 'Network error — check your connection and retry.';
       } finally {
+        if (turnstile.enabled && !form.hidden) {
+          turnstile.reset();
+        }
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Send message';
+        submitBtn.textContent = 'Send Message';
       }
     });
 
@@ -1037,20 +1097,21 @@
         successBox.hidden = true;
         form.hidden = false;
         statusEl.textContent = '';
+        loadedAt = Date.now();
         form.elements.name.focus();
       });
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
-    initAmbientCanvas();
-    initMcpVisualizer();
+    initViscousFluid();
+    initFlowStrip();
+    initJourneyTabs();
+    initBeyondFilter();
+    initPrinciples();
     initCaseSheet();
-    initAdrCards();
-    initJourney();
-    initGlassOptics();
-    initScrollReveal();
+    initFlashyGlass();
+    initReveal();
     initMobileMenu();
     initActiveNav();
     initContactForm();

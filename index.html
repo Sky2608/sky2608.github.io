@@ -1,548 +1,631 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
   <meta name="googlebot" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://challenges.cloudflare.com; connect-src https://contact.rakeshpatpalli.com https://challenges.cloudflare.com; base-uri 'self'; form-action 'none'; object-src 'none';">
   <meta name="description" content="">
-  <meta name="theme-color" content="#050a14" id="meta-theme-color">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071225'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%239cd2ff' stroke-opacity='0.6' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23f4f8ff'%3ERP%3C/text%3E%3C/svg%3E">
-  <title>RP — Applied AI Engineer &amp; Software Developer</title>
+  <meta name="theme-color" content="#f5f6fa">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f1a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,-apple-system,sans-serif' font-size='24' font-weight='700' letter-spacing='-1' fill='%23f8fafc'%3ERP%3C/text%3E%3C/svg%3E">
+  <title>RP — Software Developer &amp; Applied AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=20261228b">
-  <script src="./app.js?v=20261228b" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./styles.css?v=20261228i">
+  <script src="./app.js?v=20261228i" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <canvas id="fluid-canvas" class="fluid-canvas" aria-hidden="true"></canvas>
 
-  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
-  <div class="grain-layer" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container header-shell">
+      <div class="nav-pill">
+        <a class="brand" href="#top" aria-label="RP home">
+          <span class="brand-mark" aria-hidden="true" translate="no">RP</span>
+          <span class="brand-meta">Münster · Hybrid</span>
+        </a>
 
-  <div class="page-shell">
-    <div class="dock-wrap">
-      <header class="glass-dock" aria-label="Site navigation">
-        <a class="dock-brand" href="#top" aria-label="RP home" translate="no">RP</a>
-
-        <nav class="dock-links" aria-label="Primary">
-          <a href="#system">System</a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#about">About</a>
           <a href="#work">Work</a>
-          <a href="#decisions">Decisions</a>
-          <a href="#journey">Journey</a>
+          <a href="#beyond">Beyond</a>
           <a href="#contact">Contact</a>
         </nav>
 
-        <span class="dock-divider" aria-hidden="true"></span>
-
-        <div class="dock-mobile-right">
-          <button class="dock-icon-btn" type="button" id="theme-toggle" aria-label="Switch clear light or dark glass theme">
-            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"></circle>
-              <line x1="12" y1="2" x2="12" y2="5"></line>
-              <line x1="12" y1="19" x2="12" y2="22"></line>
-              <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
-              <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
-              <line x1="2" y1="12" x2="5" y2="12"></line>
-              <line x1="19" y1="12" x2="22" y2="12"></line>
-              <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
-              <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
-            </svg>
-            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-          </button>
-
-          <a class="pill-btn pill-primary pill-btn-sm dock-cta" href="#contact">Say hi</a>
-
-          <button class="dock-icon-btn menu-toggle" type="button" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <div class="nav-actions">
+          <a class="btn btn-dark btn-sm nav-cta" href="#contact">Say Hello</a>
+          <button class="menu-toggle" type="button" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-menu">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <line x1="4" y1="8" x2="20" y2="8"></line>
               <line x1="4" y1="16" x2="20" y2="16"></line>
             </svg>
           </button>
         </div>
-      </header>
+      </div>
+
+      <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+        <div class="mobile-menu-list">
+          <a href="#about">About</a>
+          <a href="#work">Work</a>
+          <a href="#beyond">Beyond Work</a>
+          <a href="#contact">Say Hello</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ── Luminous Liquid Glass Hero ────────────────────────────────── -->
+    <section class="hero" id="top">
+      <div class="prism-field" id="prism-field" aria-hidden="true">
+        <div class="prism-ring"></div>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Münster · Hybrid across NRW &amp; Lower Saxony</span>
+          </p>
+
+          <h1 class="hero-title">
+            <span>Making complex</span>
+            <span><span class="title-soft">software feel</span> <span class="title-prism">simple.</span></span>
+          </h1>
+
+          <p class="hero-lead">Software developer and AI researcher based in Münster, working hybrid across NRW and Lower Saxony. I turn complicated enterprise tools into calm, plain-language experiences — and build side apps, travel notes, and experiments outside work.</p>
+
+          <div class="hero-actions">
+            <a class="btn btn-dark" href="#work">
+              <span>Explore Work</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn btn-glass" href="#contact">Say Hello</a>
+          </div>
+        </div>
+
+        <!-- Floating 3-Card Liquid Glass Preview Deck -->
+        <div class="hero-deck" id="hero-deck" aria-label="Highlights preview">
+          <a class="glass-preview" href="#work" data-sheen>
+            <span class="gp-kicker">At Work · Applied AI</span>
+            <div class="gp-vignette gp-vignette-chat" aria-hidden="true">
+              <span class="gv-bubble">“Active cases in Germany?”</span>
+              <span class="gv-chip">
+                <span class="gv-dot"></span>
+                <span>Read-only · Verified</span>
+              </span>
+            </div>
+            <h2 class="gp-title">Plain-language AI for 400+ orgs</h2>
+            <span class="gp-foot">Leading a team of 2 <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="glass-preview glass-preview-center" href="#work" data-sheen>
+            <span class="gp-kicker">Architecture · Reliability</span>
+            <div class="gp-vignette gp-vignette-flow" aria-hidden="true">
+              <span class="gv-pill">Ask</span>
+              <span class="gv-arrow">→</span>
+              <span class="gv-pill gv-pill-accent">Verify safely</span>
+              <span class="gv-arrow">→</span>
+              <span class="gv-pill">Answer</span>
+            </div>
+            <h2 class="gp-title">Systems that hold up after the demo</h2>
+            <span class="gp-foot"><span translate="no">MCP · Python · SQL</span> <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="glass-preview" href="#beyond" data-sheen>
+            <span class="gp-kicker">Beyond Work · Personal Hub</span>
+            <div class="gp-vignette gp-vignette-tags" aria-hidden="true">
+              <span class="gv-tag">Side Apps</span>
+              <span class="gv-tag">Travel</span>
+              <span class="gv-tag">Hobbies</span>
+              <span class="gv-tag">Notes</span>
+            </div>
+            <h2 class="gp-title">A growing home for projects &amp; life</h2>
+            <span class="gp-foot">4 languages · Open source <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── About & Path (Luminous Glass Editorial) ───────────────────── -->
+    <section class="section container" id="about" aria-labelledby="about-heading">
+      <div class="about-grid reveal">
+        <div class="about-copy">
+          <p class="eyebrow">About · 01</p>
+          <h2 class="section-heading" id="about-heading">Engineering that stays useful <span class="heading-soft">after the demo.</span></h2>
+          <p class="body-p">Most AI demos look impressive once and fall apart on real data. My day job is closing that gap — turning research ideas into tools people can actually trust with real business questions, without memorizing menus or technical codes.</p>
+          <p class="body-p">I started building enterprise software at Accenture, moved to Germany for a Master’s in Business Intelligence &amp; Data Analytics, and now live in Münster working hybrid across NRW and Lower Saxony — leading a small engineering team shaping how AI fits into software serving hundreds of organizations.</p>
+        </div>
+
+        <div class="stats-stack" aria-label="Highlights">
+          <div class="stat-card" data-sheen>
+            <span class="stat-num tabular-nums">400+</span>
+            <span class="stat-text">Organizations using the software I build AI for</span>
+          </div>
+          <div class="stat-card" data-sheen>
+            <span class="stat-num tabular-nums">Lead · 2</span>
+            <span class="stat-text">Small engineering team I guide end to end</span>
+          </div>
+          <div class="stat-card" data-sheen>
+            <span class="stat-num">4 Languages</span>
+            <span class="stat-text">English, German, Hindi &amp; Kannada</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="journey-bar reveal" data-sheen aria-label="Career path">
+        <div class="journey-tabs" role="tablist" aria-label="Career milestones">
+          <button class="journey-tab" type="button" role="tab" id="jtab-0" aria-selected="false" aria-controls="journey-detail" data-stop="0" tabindex="-1">
+            <span class="jt-year tabular-nums">2021 – 2023</span>
+            <span class="jt-label">Accenture</span>
+          </button>
+          <button class="journey-tab" type="button" role="tab" id="jtab-1" aria-selected="false" aria-controls="journey-detail" data-stop="1" tabindex="-1">
+            <span class="jt-year tabular-nums">2023 – 2026</span>
+            <span class="jt-label">M.Eng. &amp; Research</span>
+          </button>
+          <button class="journey-tab" type="button" role="tab" id="jtab-2" aria-selected="true" aria-controls="journey-detail" data-stop="2" tabindex="0">
+            <span class="jt-year tabular-nums">2026 – Present</span>
+            <span class="jt-label">Applied AI Lead</span>
+          </button>
+        </div>
+
+        <div class="journey-detail" id="journey-detail" role="tabpanel" aria-labelledby="jtab-2">
+          <div class="jd-meta">
+            <strong id="jd-title">Applied AI Engineer &amp; Architecture Lead</strong>
+            <span class="jd-where" id="jd-where">Enterprise IP Software · Münster (Hybrid)</span>
+          </div>
+          <p id="jd-text">Leading a team of two to turn a research prototype into a dependable AI assistant that works in plain language — while guiding how AI fits into the company’s broader software roadmap.</p>
+        </div>
+        <p class="sr-only" id="journey-announcer" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ── Selected Work Showcase (Obsidian Glass Island) ────────────── -->
+    <div class="container island-wrap">
+      <section class="dark-island reveal" id="work" aria-labelledby="work-heading">
+        <div class="island-glow" aria-hidden="true"></div>
+        <div class="island-head">
+          <div>
+            <p class="eyebrow eyebrow-light">Work · 02</p>
+            <h2 class="section-heading heading-light" id="work-heading">What I <span class="heading-prism-dark">Build</span></h2>
+          </div>
+          <p class="island-note">Company and product names kept private — open a deep dive for technical architecture.</p>
+        </div>
+
+        <!-- Plain-English Interactive Flow Strip -->
+        <div class="flow-strip" id="flow-strip" data-flow="everyday" data-sheen aria-label="How the assistant handles questions safely">
+          <div class="flow-strip-top">
+            <span class="flow-strip-title">How it works in plain English</span>
+            <div class="flow-tabs" role="tablist" aria-label="Example questions">
+              <button class="flow-tab" type="button" role="tab" id="ftab-everyday" aria-selected="true" aria-controls="flow-body" data-flow-tab="everyday" tabindex="0">Everyday</button>
+              <button class="flow-tab" type="button" role="tab" id="ftab-unclear" aria-selected="false" aria-controls="flow-body" data-flow-tab="unclear" tabindex="-1">Unclear</button>
+              <button class="flow-tab" type="button" role="tab" id="ftab-unsafe" aria-selected="false" aria-controls="flow-body" data-flow-tab="unsafe" tabindex="-1">Unsafe</button>
+            </div>
+          </div>
+
+          <div class="flow-body" id="flow-body" role="tabpanel" aria-labelledby="ftab-everyday">
+            <p class="flow-prompt" id="flow-prompt">“How many active cases do we have in Germany?”</p>
+
+            <div class="flow-track" aria-hidden="true">
+              <div class="flow-step is-active" id="fstep-ask">
+                <span class="fs-dot"></span>
+                <span class="fs-name">1. Ask</span>
+              </div>
+              <div class="flow-connector">
+                <span class="flow-pulse-bar"></span>
+              </div>
+              <div class="flow-step is-active" id="fstep-check">
+                <span class="fs-dot"></span>
+                <span class="fs-name">2. Verify safely</span>
+              </div>
+              <div class="flow-connector flow-connector-end">
+                <span class="flow-pulse-bar"></span>
+              </div>
+              <div class="flow-step is-active" id="fstep-answer">
+                <span class="fs-dot"></span>
+                <span class="fs-name">3. Straight answer</span>
+              </div>
+            </div>
+
+            <div class="flow-result">
+              <span class="flow-caption" id="flow-caption">Checks live records read-only and explains how it got the number.</span>
+              <span class="flow-badge" id="flow-badge">VERIFIED</span>
+            </div>
+          </div>
+          <p class="sr-only" id="flow-announcer" aria-live="polite"></p>
+        </div>
+
+        <!-- 3 Frosted Liquid Glass Project Cards with Animated Diagrams -->
+        <div class="work-grid">
+          <article class="dark-card" data-sheen>
+            <div class="dc-head">
+              <span class="dc-pill dc-pill-accent">Pilot</span>
+              <span class="dc-year tabular-nums">2026 – Present</span>
+            </div>
+            <div class="dc-visual" aria-hidden="true">
+              <svg class="work-svg work-svg-mcp" viewBox="0 0 300 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="mcp-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2563eb"></stop>
+                    <stop offset="100%" stop-color="#7c3aed"></stop>
+                  </linearGradient>
+                </defs>
+                <!-- Static connector tracks -->
+                <path d="M88 60 L119 60" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"></path>
+                <path d="M181 51 C199 51 199 34 214 34" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"></path>
+                <path d="M181 69 C199 69 199 86 214 86" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"></path>
+                <!-- Animated pulse beams -->
+                <path class="svg-beam" pathLength="100" d="M88 60 L119 60" stroke="url(#mcp-grad)" stroke-width="2.2" stroke-linecap="round"></path>
+                <path class="svg-beam svg-beam-d1" pathLength="100" d="M181 51 C199 51 199 34 214 34" stroke="url(#mcp-grad)" stroke-width="2.2" stroke-linecap="round"></path>
+                <path class="svg-beam svg-beam-d2" pathLength="100" d="M181 69 C199 69 199 86 214 86" stroke="url(#mcp-grad)" stroke-width="2.2" stroke-linecap="round"></path>
+                <!-- Left Chat UI pill -->
+                <rect x="12" y="40" width="76" height="40" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"></rect>
+                <text x="50" y="57" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#0b0f1a">Plain text</text>
+                <text x="50" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#475569">question</text>
+                <!-- Central MCP Hub pulsing halo + squircle -->
+                <rect class="svg-pulse" x="113" y="27" width="74" height="66" rx="19" fill="url(#mcp-grad)" opacity="0.16"></rect>
+                <rect x="119" y="33" width="62" height="54" rx="16" fill="url(#mcp-grad)"></rect>
+                <text x="150" y="57" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff">MCP</text>
+                <text x="150" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#dbeafe">Live Hub</text>
+                <!-- Read-only indicator under hub -->
+                <circle cx="127" cy="103" r="3" fill="#16a34a"></circle>
+                <text x="134" y="106" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="500" fill="#166534">Read-only</text>
+                <!-- Outgoing UI & AI client pills -->
+                <rect x="214" y="18" width="74" height="32" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.1"></rect>
+                <text x="251" y="37" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#1e3a8a">Native UI</text>
+                <rect x="214" y="70" width="74" height="32" rx="10" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.1"></rect>
+                <text x="251" y="89" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#4c1d95">AI Clients</text>
+              </svg>
+            </div>
+            <h3 class="dc-title">Talking to Enterprise Software</h3>
+            <p class="dc-desc">Leading a team of two building a conversational assistant and modular AI backend so non-technical teams can ask complex software plain questions instead of hunting through filter menus.</p>
+            <div class="dc-foot">
+              <button class="dc-action" type="button" data-case="mcp-production">
+                <span>Technical deep dive</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="dark-card" data-sheen>
+            <div class="dc-head">
+              <span class="dc-pill">Master’s Thesis · NDA</span>
+              <span class="dc-year tabular-nums">2026</span>
+            </div>
+            <div class="dc-visual" aria-hidden="true">
+              <svg class="work-svg work-svg-guard" viewBox="0 0 300 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="guard-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1d4ed8"></stop>
+                    <stop offset="100%" stop-color="#4f46e5"></stop>
+                  </linearGradient>
+                  <linearGradient id="guard-scan-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"></stop>
+                    <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.48"></stop>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>
+                  </linearGradient>
+                  <clipPath id="guard-clip">
+                    <rect x="166" y="24" width="44" height="62" rx="12"></rect>
+                  </clipPath>
+                </defs>
+                <!-- Bilingual input tracks -->
+                <path d="M56 36 C74 36 76 49 92 49" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"></path>
+                <path d="M56 76 C74 76 76 61 92 61" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"></path>
+                <path d="M148 55 L166 55" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.6"></path>
+                <path d="M210 49 L226 49" stroke="#86efac" stroke-width="1.8" stroke-linecap="round"></path>
+                <!-- Animated pulses -->
+                <path class="svg-beam" pathLength="100" d="M56 36 C74 36 76 49 92 49" stroke="url(#guard-grad)" stroke-width="2.1" stroke-linecap="round"></path>
+                <path class="svg-beam svg-beam-d1" pathLength="100" d="M56 76 C74 76 76 61 92 61" stroke="url(#guard-grad)" stroke-width="2.1" stroke-linecap="round"></path>
+                <path class="svg-beam svg-beam-d2" pathLength="100" d="M210 49 L226 49" stroke="#16a34a" stroke-width="2.1" stroke-linecap="round"></path>
+                <!-- Blocked hazard deflection -->
+                <path d="M188 86 L188 102 L226 102" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3 3" stroke-linecap="round"></path>
+                <!-- EN / DE chips -->
+                <rect x="14" y="22" width="42" height="28" rx="9" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.1"></rect>
+                <text x="35" y="39" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#1e3a8a">EN</text>
+                <rect x="14" y="62" width="42" height="28" rx="9" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.1"></rect>
+                <text x="35" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#4c1d95">DE</text>
+                <!-- Semantics prism card -->
+                <rect x="92" y="24" width="56" height="62" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"></rect>
+                <line x1="106" y1="42" x2="134" y2="42" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="106" y1="50" x2="126" y2="50" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="106" y1="58" x2="132" y2="58" stroke="#818cf8" stroke-width="2" stroke-linecap="round"></line>
+                <text x="120" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="500" fill="#334155">Meaning</text>
+                <!-- Safety Gate shield card with vertical scanline -->
+                <rect x="166" y="24" width="44" height="62" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"></rect>
+                <g clip-path="url(#guard-clip)">
+                  <rect class="svg-scan" x="166" y="10" width="44" height="26" fill="url(#guard-scan-grad)"></rect>
+                </g>
+                <path d="M188 37 L177 41.5 V49.5 C177 56.2 181.6 61.8 188 64 C194.4 61.8 199 56.2 199 49.5 V41.5 L188 37 Z" stroke="#1d4ed8" stroke-width="1.6" fill="#ffffff" fill-opacity="0.8"></path>
+                <polyline points="183.5 50.5 186.8 53.8 193 47" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                <text x="188" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="500" fill="#1e3a8a">Gate</text>
+                <!-- Verified & Blocked output pills -->
+                <rect x="226" y="34" width="60" height="30" rx="10" fill="#ecfdf5" stroke="#86efac" stroke-width="1.1"></rect>
+                <text x="256" y="52" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.8" font-weight="700" fill="#166534">Verified</text>
+                <rect x="226" y="92" width="56" height="20" rx="7" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"></rect>
+                <text x="254" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="600" fill="#991b1b">Blocked</text>
+              </svg>
+            </div>
+            <h3 class="dc-title">Reliable AI on Legacy Data</h3>
+            <p class="dc-desc">Applied research showing why AI needs real domain understanding and independent safety checks — not just database access — to give trustworthy answers in English and German.</p>
+            <div class="dc-foot">
+              <button class="dc-action" type="button" data-case="applied-research">
+                <span>Technical deep dive</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="dark-card" data-sheen>
+            <div class="dc-head">
+              <span class="dc-pill dc-pill-accent">Open Source</span>
+              <span class="dc-year tabular-nums">2026</span>
+            </div>
+            <div class="dc-visual" aria-hidden="true">
+              <svg class="work-svg work-svg-loop" viewBox="0 0 300 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="loop-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#2563eb"></stop>
+                    <stop offset="50%" stop-color="#7c3aed"></stop>
+                    <stop offset="100%" stop-color="#0ea5e9"></stop>
+                  </linearGradient>
+                </defs>
+                <!-- Rounded-rectangle loop track -->
+                <rect x="64" y="30" width="172" height="60" rx="30" stroke="#94a3b8" stroke-opacity="0.34" stroke-width="1.8"></rect>
+                <!-- Continuously orbiting tracer beam -->
+                <rect class="svg-orbit-beam" pathLength="100" x="64" y="30" width="172" height="60" rx="30" stroke="url(#loop-grad)" stroke-width="2.6" stroke-linecap="round"></rect>
+                <!-- Center subtle badge -->
+                <circle class="svg-pulse" cx="150" cy="60" r="16" fill="#2563eb" opacity="0.1"></circle>
+                <text x="150" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="600" fill="#1d4ed8">SAFE</text>
+                <text x="150" y="67" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#475569">LOOP</text>
+                <!-- 4 sequenced nodes -->
+                <g class="svg-node-lit svg-node-1">
+                  <rect x="54" y="14" width="70" height="32" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"></rect>
+                  <text x="89" y="33" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.2" font-weight="700" fill="#0b0f1a">Rules</text>
+                </g>
+                <g class="svg-node-lit svg-node-2">
+                  <rect x="176" y="14" width="70" height="32" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"></rect>
+                  <text x="211" y="33" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.2" font-weight="700" fill="#0b0f1a">Plan</text>
+                </g>
+                <g class="svg-node-lit svg-node-3">
+                  <rect x="176" y="74" width="70" height="32" rx="11" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.2"></rect>
+                  <text x="211" y="93" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.2" font-weight="700" fill="#0b0f1a">Build</text>
+                </g>
+                <g class="svg-node-lit svg-node-4">
+                  <rect x="54" y="74" width="70" height="32" rx="11" fill="#ecfdf5" stroke="#86efac" stroke-width="1.2"></rect>
+                  <text x="89" y="93" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.2" font-weight="700" fill="#166534">Verify ✓</text>
+                </g>
+              </svg>
+            </div>
+            <h3 class="dc-title">
+              <a href="https://github.com/Sky2608/claude-config-template" target="_blank" rel="noopener noreferrer nofollow" translate="no">claude-config-template ↗</a>
+            </h3>
+            <p class="dc-desc">A free, reusable rulebook and safety harness I open-sourced so AI coding assistants plan carefully, protect secrets, and double-check their work.</p>
+            <div class="dc-foot">
+              <button class="dc-action" type="button" data-case="claude-config-template">
+                <span>Technical deep dive</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Collapsible Engineering Principles Strip -->
+        <div class="principles-wrap">
+          <div class="principles-head">
+            <span class="principles-label">For engineers · Core principles</span>
+          </div>
+          <div class="principles-grid">
+            <div class="principle-card">
+              <button class="principle-toggle" type="button" aria-expanded="false" aria-controls="pdetail-1">
+                <span class="pt-title">Live tools over static copies</span>
+                <span class="pt-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="principle-detail" id="pdetail-1">
+                <div class="principle-inner">
+                  <p>Real business questions need exact live counts and joins — not approximate guesses over copied chunks. Live, read-only protocol tools (<span translate="no">MCP</span>) keep data inside its existing security boundary.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="principle-card">
+              <button class="principle-toggle" type="button" aria-expanded="false" aria-controls="pdetail-2">
+                <span class="pt-title">Domain meaning over raw tables</span>
+                <span class="pt-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="principle-detail" id="pdetail-2">
+                <div class="principle-inner">
+                  <p>Raw table definitions cause confident, silent mistakes on legacy abbreviations and coded statuses. Pairing live structural metadata with curated domain semantics keeps English and German queries accurate.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="principle-card">
+              <button class="principle-toggle" type="button" aria-expanded="false" aria-controls="pdetail-3">
+                <span class="pt-title">Safety outside the AI</span>
+                <span class="pt-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="principle-detail" id="pdetail-3">
+                <div class="principle-inner">
+                  <p>Instructions aren’t security. Every generated query runs through deterministic server-side checks — read-only credentials, allowlists, row caps, and timeouts — completely outside the language model.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
-      <a href="#system">System</a>
-      <a href="#work">Work</a>
-      <a href="#decisions">Decisions</a>
-      <a href="#journey">Journey</a>
-      <a href="#contact">Contact</a>
-      <a href="#verify">Verify it’s me</a>
-    </nav>
+    <!-- ── Beyond the Day Job (Luminous Glass Hub) ───────────────────── -->
+    <section class="section container" id="beyond" aria-labelledby="beyond-heading">
+      <div class="beyond-head reveal">
+        <p class="eyebrow">Beyond Work · 03</p>
+        <h2 class="section-heading" id="beyond-heading">Projects, places &amp; <span class="heading-soft">curiosity.</span></h2>
+        <p class="beyond-sub">This site isn’t only a résumé — it’s a home for side apps, travel notes, and hobbies I’m adding over time.</p>
 
-    <main id="main">
-      <div class="container">
-        <section class="hero" id="top">
-          <div class="hero-copy">
-            <div class="status-pill">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>Applied AI · Münster, DE</span>
-            </div>
-
-            <h1 class="hero-title">
-              <span>Production AI,</span>
-              <span class="hero-title-soft">past the demo.</span>
-            </h1>
-
-            <p class="hero-lead">Software developer &amp; applied AI engineer leading production <span translate="no">MCP</span> systems and AI architecture for enterprise IP software serving 400+ clients.</p>
-
-            <div class="hero-actions">
-              <a class="pill-btn pill-primary" href="#contact">Get in touch</a>
-              <a class="pill-btn pill-secondary" href="https://github.com/Sky2608" rel="noopener noreferrer nofollow">GitHub ↗</a>
-            </div>
-          </div>
-
-          <section class="mcp-stage glass" id="system" data-tilt data-mode="query" aria-label="Interactive MCP optical flow visualizer">
-            <div class="mcp-stage-top">
-              <span class="mcp-stage-brand" translate="no">
-                <span class="mcp-stage-ring-dot" aria-hidden="true"></span>
-                <span>MCP SIGNAL FLOW</span>
-              </span>
-
-              <div class="mode-tabs" role="tablist" aria-label="MCP runtime modes">
-                <button class="mode-tab" type="button" role="tab" id="tab-query" aria-selected="true" aria-controls="mcp-telemetry-bar" data-mode-tab="query" tabindex="0">Query</button>
-                <button class="mode-tab" type="button" role="tab" id="tab-clarify" aria-selected="false" aria-controls="mcp-telemetry-bar" data-mode-tab="clarify" tabindex="-1">Clarify</button>
-                <button class="mode-tab" type="button" role="tab" id="tab-guard" aria-selected="false" aria-controls="mcp-telemetry-bar" data-mode-tab="guard" tabindex="-1">Guard</button>
-              </div>
-            </div>
-
-            <div class="mcp-viewport">
-              <canvas id="mcp-canvas" aria-hidden="true"></canvas>
-
-              <span class="flow-node node-chat" translate="no">Chat UI</span>
-              <span class="flow-node node-ide" translate="no">IDE</span>
-              <span class="flow-node node-agent" translate="no">Agent</span>
-
-              <div class="flow-node node-core">
-                <span class="node-core-title" translate="no">MCP</span>
-                <span class="node-core-sub" translate="no">READ-ONLY</span>
-              </div>
-
-              <div class="flow-node node-data">
-                <span>Enterprise</span>
-                <span class="node-data-sub tabular-nums">400+ Clients</span>
-              </div>
-            </div>
-
-            <div class="mcp-telemetry" id="mcp-telemetry-bar" role="tabpanel" aria-labelledby="tab-query">
-              <div class="telemetry-row">
-                <span class="telemetry-prompt" id="mcp-prompt-text">Prompt · “Active German filings since 2025”</span>
-                <span class="telemetry-seq" id="mcp-seq" translate="no">READ-ONLY</span>
-              </div>
-              <div class="telemetry-row">
-                <span class="telemetry-verdict" id="mcp-caption-text">SELECT-only · allowlist · row cap</span>
-                <span class="mcp-caption-pill" id="mcp-caption-pill" translate="no">PASS</span>
-              </div>
-            </div>
-            <p class="sr-only" id="mcp-announcer" aria-live="polite"></p>
-          </section>
-        </section>
-
-        <section class="bento-section" id="work" aria-labelledby="work-heading">
-          <div class="section-bar">
-            <h2 class="section-title" id="work-heading">Selected work</h2>
-            <span class="section-sub">Click any project to inspect architecture</span>
-          </div>
-
-          <div class="bento-grid">
-            <article class="tile glass span-7 reveal" data-tilt>
-              <div class="tile-head">
-                <span class="chip chip-accent">Pilot</span>
-                <span class="tile-date">2026 – Present</span>
-              </div>
-
-              <div class="mini-chat-stage" aria-hidden="true">
-                <div class="chat-bubble chat-user">Active German filings since 2025?</div>
-                <div class="chat-tool" translate="no">
-                  <span class="chat-tool-dot"></span>
-                  <span>MCP tool · read-only</span>
-                </div>
-                <div class="chat-bubble chat-bot">
-                  <span class="chat-bar-group">
-                    <span class="chat-bar" style="width: 100%;"></span>
-                    <span class="chat-bar" style="width: 68%; opacity: 0.72;"></span>
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <h3 class="tile-title">Production <span translate="no">MCP</span> &amp; chat UI</h3>
-                <p class="tile-desc">Leading a team of two with full ownership — modular, client-agnostic <span translate="no">MCP</span> server &amp; native chat UI built for enterprise scale.</p>
-              </div>
-
-              <div class="tile-foot">
-                <div class="chip-row">
-                  <span class="chip" translate="no">MCP</span>
-                  <span class="chip" translate="no">Python</span>
-                  <span class="chip">LLMs</span>
-                  <span class="chip">AI Architecture</span>
-                </div>
-                <button class="tile-action" type="button" data-case="mcp-production">
-                  <span>Inspect architecture</span>
-                  <span aria-hidden="true">↗</span>
-                </button>
-              </div>
-            </article>
-
-            <article class="tile glass stats-tile span-5 reveal" data-tilt aria-label="Impact snapshot">
-              <div class="tile-head">
-                <span class="chip">Snapshot</span>
-                <span class="tile-date tabular-nums">Rev. 2026</span>
-              </div>
-
-              <div class="orbital-grid">
-                <div class="orbital-ring" aria-hidden="true"></div>
-                <div class="stat-cell">
-                  <div class="stat-value">400+</div>
-                  <div class="stat-label">Enterprise clients</div>
-                </div>
-                <div class="stat-cell">
-                  <div class="stat-value">Lead · 2</div>
-                  <div class="stat-label">Engineering team</div>
-                </div>
-                <div class="stat-cell">
-                  <div class="stat-value">3+ yrs</div>
-                  <div class="stat-label">AI &amp; enterprise SWE</div>
-                </div>
-                <div class="stat-cell">
-                  <div class="stat-value">M.Eng.</div>
-                  <div class="stat-label">BI &amp; Data Analytics</div>
-                </div>
-              </div>
-
-              <div class="chip-row">
-                <span class="chip">B.Tech + CS Minor</span>
-                <span class="chip">Münster, NRW</span>
-              </div>
-            </article>
-
-            <article class="tile glass span-5 reveal" data-tilt>
-              <div class="tile-head">
-                <span class="chip">Master’s Thesis · NDA</span>
-                <span class="tile-date">2026</span>
-              </div>
-
-              <div class="semantic-stage" aria-hidden="true">
-                <svg class="semantic-svg" viewBox="0 0 360 110" fill="none">
-                  <path class="arc-flow" d="M88 30 C150 20, 210 20, 272 30" stroke="currentColor" stroke-opacity="0.48" stroke-width="1.5" style="color: var(--accent-cyan);"></path>
-                  <path class="arc-flow" d="M88 55 C150 55, 210 55, 272 55" stroke="currentColor" stroke-opacity="0.62" stroke-width="1.5" style="color: var(--accent-strong);"></path>
-                  <path class="arc-flow" d="M88 80 C150 90, 210 90, 272 80" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.5" style="color: var(--accent-cyan);"></path>
-
-                  <circle cx="66" cy="30" r="14" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-opacity="0.45" style="color: var(--accent-strong);"></circle>
-                  <circle cx="52" cy="55" r="16" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.6" style="color: var(--accent-cyan);"></circle>
-                  <circle cx="66" cy="80" r="14" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-opacity="0.4" style="color: var(--accent-strong);"></circle>
-
-                  <circle cx="180" cy="55" r="22" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-opacity="0.72" style="color: var(--accent-strong);"></circle>
-                  <circle cx="180" cy="55" r="6" fill="currentColor" style="color: var(--accent-cyan);"></circle>
-
-                  <rect x="268" y="18" width="42" height="22" rx="11" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-opacity="0.45" style="color: var(--accent-strong);"></rect>
-                  <rect x="268" y="44" width="42" height="22" rx="11" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.62" style="color: var(--accent-cyan);"></rect>
-                  <rect x="268" y="70" width="42" height="22" rx="11" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-opacity="0.4" style="color: var(--accent-strong);"></rect>
-                </svg>
-              </div>
-
-              <div>
-                <h3 class="tile-title">Applied research</h3>
-                <p class="tile-desc">Natural-language querying over complex legacy relational data with curated domain semantics and EN/DE ground-truth evals.</p>
-              </div>
-
-              <div class="tile-foot">
-                <div class="chip-row">
-                  <span class="chip">Applied Research</span>
-                  <span class="chip" translate="no">NL2SQL</span>
-                </div>
-                <button class="tile-action" type="button" data-case="applied-research">
-                  <span>Inspect details</span>
-                  <span aria-hidden="true">↗</span>
-                </button>
-              </div>
-            </article>
-
-            <article class="tile glass span-7 reveal" data-tilt>
-              <div class="tile-head">
-                <span class="chip chip-accent">Open Source</span>
-                <span class="tile-date">2026</span>
-              </div>
-
-              <div class="pipeline-stage" aria-hidden="true">
-                <div class="pipe-node">
-                  <span class="pipe-num">01</span>
-                  <span class="pipe-name">Plan</span>
-                </div>
-                <span class="pipe-arrow">→</span>
-                <div class="pipe-node">
-                  <span class="pipe-num">02</span>
-                  <span class="pipe-name">Build</span>
-                </div>
-                <span class="pipe-arrow">→</span>
-                <div class="pipe-node">
-                  <span class="pipe-num">03</span>
-                  <span class="pipe-name">Verify</span>
-                </div>
-                <span class="pipe-arrow">→</span>
-                <div class="pipe-node">
-                  <span class="pipe-num">04</span>
-                  <span class="pipe-name">Review</span>
-                </div>
-              </div>
-
-              <div>
-                <h3 class="tile-title">
-                  <a href="https://github.com/Sky2608/claude-config-template" rel="noopener noreferrer nofollow" translate="no">claude-config-template ↗</a>
-                </h3>
-                <p class="tile-desc">Drop-in behavior spec, guardrails, and planner/verifier/reviewer subagent setup for Claude Code, Cursor, Codex &amp; Gemini CLI.</p>
-              </div>
-
-              <div class="tile-foot">
-                <div class="chip-row">
-                  <span class="chip">AI Agents</span>
-                  <span class="chip">Open Source</span>
-                  <span class="chip">Workflows</span>
-                </div>
-                <button class="tile-action" type="button" data-case="claude-config-template">
-                  <span>Inspect harness</span>
-                  <span aria-hidden="true">↗</span>
-                </button>
-              </div>
-            </article>
-
-            <div class="tile glass stack-ribbon span-12 reveal">
-              <span class="stack-label" translate="no">Core stack</span>
-              <div class="ribbon-stack" aria-label="Core technology stack">
-                <span class="chip chip-accent" translate="no">MCP</span>
-                <span class="chip chip-accent">AI Agents</span>
-                <span class="chip chip-accent" translate="no">RAG</span>
-                <span class="chip chip-accent" translate="no">NL2SQL</span>
-                <span class="chip" translate="no">Python</span>
-                <span class="chip" translate="no">PyTorch</span>
-                <span class="chip" translate="no">MLflow</span>
-                <span class="chip" translate="no">SQL</span>
-                <span class="chip" translate="no">AWS</span>
-                <span class="chip" translate="no">Azure AI</span>
-                <span class="chip" translate="no">React</span>
-                <span class="chip" translate="no">CI/CD</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="decisions-section" id="decisions" aria-labelledby="decisions-heading">
-          <div class="section-bar">
-            <h2 class="section-title" id="decisions-heading">How I think</h2>
-            <span class="section-sub">Architecture decisions · Transferable principles</span>
-          </div>
-
-          <div class="adr-grid">
-            <article class="glass adr-card reveal" data-tilt>
-              <div class="adr-head">
-                <span class="adr-id" translate="no">ADR-01</span>
-                <span class="adr-tag">Grounding</span>
-              </div>
-              <h3 class="adr-title">Live <span translate="no">MCP</span> tools over static <span translate="no">RAG</span></h3>
-              <p class="adr-summary">Operational enterprise queries demand exact live counts and joins — not approximate chunks over stale copies.</p>
-              <button class="adr-toggle" type="button" aria-expanded="false" aria-controls="adr-detail-1">
-                <span>Read trade-off</span>
-                <span class="adr-chevron" aria-hidden="true">+</span>
-              </button>
-              <div class="adr-detail" id="adr-detail-1">
-                <div class="adr-detail-inner">
-                  <p>Copying sensitive enterprise records into a vector index creates staleness and widens the security perimeter. Live, read-only protocol tools return exact answers while keeping data inside its existing boundary.</p>
-                </div>
-              </div>
-            </article>
-
-            <article class="glass adr-card reveal" data-tilt>
-              <div class="adr-head">
-                <span class="adr-id" translate="no">ADR-02</span>
-                <span class="adr-tag">Semantics</span>
-              </div>
-              <h3 class="adr-title">Semantics over raw schema</h3>
-              <p class="adr-summary">Raw table definitions produce confident wrong answers on legacy abbreviations and encoded status fields.</p>
-              <button class="adr-toggle" type="button" aria-expanded="false" aria-controls="adr-detail-2">
-                <span>Read trade-off</span>
-                <span class="adr-chevron" aria-hidden="true">+</span>
-              </button>
-              <div class="adr-detail" id="adr-detail-2">
-                <div class="adr-detail-inner">
-                  <p>Generate structural metadata dynamically from live schemas so it never drifts, while curating institutional business semantics by hand so domain terms resolve unambiguously across English and German.</p>
-                </div>
-              </div>
-            </article>
-
-            <article class="glass adr-card reveal" data-tilt>
-              <div class="adr-head">
-                <span class="adr-id" translate="no">ADR-03</span>
-                <span class="adr-tag">Safety</span>
-              </div>
-              <h3 class="adr-title">Validation outside the model</h3>
-              <p class="adr-summary">Prompts are guidance, not security. Every model-generated query is treated as untrusted input.</p>
-              <button class="adr-toggle" type="button" aria-expanded="false" aria-controls="adr-detail-3">
-                <span>Read trade-off</span>
-                <span class="adr-chevron" aria-hidden="true">+</span>
-              </button>
-              <div class="adr-detail" id="adr-detail-3">
-                <div class="adr-detail-inner">
-                  <p>Enforce read-only credentials, table allowlists, statement checks, row caps, and timeouts in deterministic server code outside the LLM — turning silent model mistakes into bounded, auditable verdicts.</p>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section class="journey-section" id="journey" aria-labelledby="journey-heading">
-          <div class="section-bar">
-            <h2 class="section-title" id="journey-heading">Journey</h2>
-            <span class="section-sub">2021 → Present · Click or use arrow keys</span>
-          </div>
-
-          <div class="glass journey-card reveal">
-            <div class="timeline-track-wrap">
-              <div class="timeline-line" aria-hidden="true">
-                <span class="timeline-fill" id="timeline-fill" style="width: 100%;"></span>
-              </div>
-              <div class="timeline-stops" role="tablist" aria-label="Career trajectory stops">
-                <button class="timeline-stop" type="button" role="tab" id="stop-tab-0" aria-selected="false" aria-controls="journey-panel" data-stop="0" tabindex="-1">
-                  <span class="stop-dot" aria-hidden="true"></span>
-                  <span class="stop-year tabular-nums">2021 – 2023</span>
-                  <span class="stop-role">Software Developer</span>
-                </button>
-                <button class="timeline-stop" type="button" role="tab" id="stop-tab-1" aria-selected="false" aria-controls="journey-panel" data-stop="1" tabindex="-1">
-                  <span class="stop-dot" aria-hidden="true"></span>
-                  <span class="stop-year tabular-nums">2023 – 2026</span>
-                  <span class="stop-role">M.Eng. &amp; Applied Research</span>
-                </button>
-                <button class="timeline-stop" type="button" role="tab" id="stop-tab-2" aria-selected="true" aria-controls="journey-panel" data-stop="2" tabindex="0">
-                  <span class="stop-dot" aria-hidden="true"></span>
-                  <span class="stop-year tabular-nums">2026 – Present</span>
-                  <span class="stop-role">Applied AI Engineer</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="journey-panel" id="journey-panel" role="tabpanel" aria-labelledby="stop-tab-2">
-              <div class="journey-panel-head">
-                <span class="chip chip-accent" id="journey-period">2026 – Present</span>
-                <span class="journey-org" id="journey-org">Enterprise IP Software · Münster, DE</span>
-              </div>
-              <h3 class="journey-role-title" id="journey-title">Applied AI Engineer &amp; Architecture Lead</h3>
-              <p class="journey-scope" id="journey-scope">Full technical ownership scaling a modular <span translate="no">MCP</span> server &amp; chat UI into pilot while leading a team of two and owning company-wide AI architecture.</p>
-              <div class="chip-row" id="journey-chips">
-                <span class="chip">Team Lead (2)</span>
-                <span class="chip">AI Architecture</span>
-                <span class="chip">Cross-Team Roadmap</span>
-                <span class="chip" translate="no">EN / DE / HI / KN</span>
-              </div>
-            </div>
-            <p class="sr-only" id="journey-announcer" aria-live="polite"></p>
-          </div>
-        </section>
-
-        <section class="contact-section" aria-label="Contact and verification">
-          <div class="contact-grid">
-            <div class="glass contact-card reveal" id="contact">
-              <h2>Get in touch</h2>
-              <p class="card-sub">Münster, Germany · Private forwarding — no email published.</p>
-
-              <div class="form-success" id="form-success" hidden>
-                <h3>Message sent</h3>
-                <p>Delivered to a private forwarding address. I reply directly to the address you entered.</p>
-                <button class="pill-btn pill-secondary pill-btn-sm" type="button" id="send-another">Send another</button>
-              </div>
-
-              <form class="contact-form" id="contact-form" novalidate>
-                <div class="form-row-2">
-                  <div class="field">
-                    <label for="rp-name">Your name</label>
-                    <input class="input" id="rp-name" name="name" type="text" required maxlength="120" autocomplete="off" placeholder="Alex Meyer…" aria-describedby="err-name">
-                    <span class="field-error" id="err-name" role="alert"></span>
-                  </div>
-
-                  <div class="field">
-                    <label for="rp-reply">How I should reply</label>
-                    <input class="input" id="rp-reply" name="reply" type="text" required maxlength="200" autocomplete="off" spellcheck="false" placeholder="alex@company.com…" aria-describedby="err-reply">
-                    <span class="field-error" id="err-reply" role="alert"></span>
-                  </div>
-                </div>
-
-                <div class="field">
-                  <label for="rp-message">Message</label>
-                  <textarea class="input" id="rp-message" name="message" required maxlength="4000" rows="4" placeholder="Project, architecture question, or collaboration…" aria-describedby="err-message"></textarea>
-                  <span class="field-error" id="err-message" role="alert"></span>
-                </div>
-
-                <div class="sr-only" aria-hidden="true">
-                  <label for="rp-website">Website</label>
-                  <input id="rp-website" name="website" type="text" tabindex="-1" autocomplete="off">
-                </div>
-
-                <div class="form-footer">
-                  <button class="pill-btn pill-primary" id="submit-btn" type="submit">Send message</button>
-                  <span class="form-status" id="form-status" role="status" aria-live="polite"></span>
-                </div>
-              </form>
-
-              <noscript>
-                <p class="noscript-note">JavaScript is required to submit the form. Public work lives at <a href="https://github.com/Sky2608" rel="noopener noreferrer nofollow" translate="no">github.com/Sky2608</a>.</p>
-              </noscript>
-            </div>
-
-            <aside class="glass glass-strong verify-card reveal" id="verify" aria-labelledby="verify-heading">
-              <div>
-                <div class="verify-head">
-                  <h2 id="verify-heading">Verify it’s me</h2>
-                  <span class="shield-badge" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 3L4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3z"></path>
-                      <polyline points="9 12 11 14 15 10"></polyline>
-                    </svg>
-                  </span>
-                </div>
-
-                <ol class="verify-list">
-                  <li>
-                    <span class="verify-num">01</span>
-                    <span>This site &amp; form are my only outreach channels.</span>
-                  </li>
-                  <li>
-                    <span class="verify-num">02</span>
-                    <span>I never discuss work matters over personal email.</span>
-                  </li>
-                  <li>
-                    <span class="verify-num">03</span>
-                    <span>Only public handle: <span translate="no">github.com/Sky2608</span></span>
-                  </li>
-                </ol>
-              </div>
-
-              <p class="verify-handle">Verified handle — <a href="https://github.com/Sky2608" rel="noopener noreferrer nofollow" translate="no">github.com/Sky2608</a></p>
-            </aside>
-          </div>
-        </section>
+        <div class="filter-bar" role="group" aria-label="Filter personal topics">
+          <button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-pill" type="button" data-filter="apps" aria-pressed="false">Side Apps</button>
+          <button class="filter-pill" type="button" data-filter="travel" aria-pressed="false">Travel</button>
+          <button class="filter-pill" type="button" data-filter="hobbies" aria-pressed="false">Hobbies</button>
+          <button class="filter-pill" type="button" data-filter="notes" aria-pressed="false">Notes</button>
+        </div>
       </div>
-    </main>
 
-    <footer class="site-footer">
-      <div class="glass footer-pill">
-        <span><span translate="no">RP</span> · Software Developer &amp; <span class="nowrap">Applied AI Engineer</span></span>
+      <div class="beyond-grid reveal" id="beyond-grid">
+        <article class="light-card" data-category="apps" data-sheen>
+          <div class="lc-top">
+            <span class="lc-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+            </span>
+            <span class="lc-tag">Side Apps · Active</span>
+          </div>
+          <h3 class="lc-title">Side Apps &amp; Experiments</h3>
+          <p class="lc-desc">Weekend tools, small web apps, and practical AI workflow experiments built to scratch my own itch.</p>
+          <a class="lc-link" href="https://github.com/Sky2608" target="_blank" rel="noopener noreferrer nofollow">Browse public repos on GitHub ↗</a>
+        </article>
+
+        <article class="light-card" data-category="travel" data-sheen>
+          <div class="lc-top">
+            <span class="lc-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
+            </span>
+            <span class="lc-tag">Travel · Growing</span>
+          </div>
+          <h3 class="lc-title">Travel &amp; Places</h3>
+          <p class="lc-desc">Notes, routes, and favorite corners from living between India and Germany — currently based in Münster and exploring Europe on weekends.</p>
+          <span class="lc-status">Field notes coming soon</span>
+        </article>
+
+        <article class="light-card" data-category="hobbies" data-sheen>
+          <div class="lc-top">
+            <span class="lc-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"></path>
+              </svg>
+            </span>
+            <span class="lc-tag">Hobbies · Ongoing</span>
+          </div>
+          <h3 class="lc-title">Hobbies &amp; Off-Screen</h3>
+          <p class="lc-desc">Visual design rabbit holes, learning German, tinkering with everyday ideas, and picking up new obsessions outside software.</p>
+          <span class="lc-status">Curating</span>
+        </article>
+
+        <article class="light-card" data-category="notes" data-sheen>
+          <div class="lc-top">
+            <span class="lc-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </span>
+            <span class="lc-tag">Notes · Coming Soon</span>
+          </div>
+          <h3 class="lc-title">Notes &amp; Writing</h3>
+          <p class="lc-desc">Short, plain-language posts on building dependable tools, lessons learned from real systems, and non-work thoughts worth keeping.</p>
+          <span class="lc-status">First posts soon</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── Contact ───────────────────────────────────────────────────── -->
+    <section class="section container contact-section" aria-label="Contact">
+      <div class="contact-wrap reveal">
+        <div class="contact-card" id="contact" data-sheen>
+          <p class="eyebrow">Contact · 04</p>
+          <h2 class="section-heading">Say <span class="heading-soft">Hello</span></h2>
+          <p class="contact-sub">Münster · Hybrid across NRW &amp; Lower Saxony · For AI engineering, side projects, or a good conversation — delivered privately with no email published.</p>
+
+          <div class="form-success" id="form-success" hidden>
+            <h3>Message sent</h3>
+            <p>Delivered to a private forwarding address. I reply directly using the address you entered.</p>
+            <button class="btn btn-glass btn-sm" type="button" id="send-another">Send Another</button>
+          </div>
+
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="rp-name">Your name</label>
+                <input class="input" id="rp-name" name="name" type="text" required maxlength="120" autocomplete="off" placeholder="Alex Meyer…" aria-describedby="err-name">
+                <span class="field-error" id="err-name" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="rp-reply">How I should reply</label>
+                <input class="input" id="rp-reply" name="reply" type="text" required maxlength="200" autocomplete="off" spellcheck="false" placeholder="alex@company.com…" aria-describedby="err-reply">
+                <span class="field-error" id="err-reply" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rp-message">Message</label>
+              <textarea class="input" id="rp-message" name="message" required maxlength="4000" rows="4" placeholder="Project idea, question, or just saying hello…" aria-describedby="err-message"></textarea>
+              <span class="field-error" id="err-message" role="alert"></span>
+            </div>
+
+            <div class="sr-only" aria-hidden="true">
+              <label for="rp-website">Website</label>
+              <input id="rp-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="turnstile-wrap" id="turnstile-wrap" hidden>
+              <div id="turnstile-widget"></div>
+              <span class="field-error" id="err-turnstile" role="alert"></span>
+            </div>
+
+            <div class="form-footer">
+              <button class="btn btn-dark" id="submit-btn" type="submit">Send Message</button>
+              <span class="form-status" id="form-status" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <noscript>
+            <p class="noscript-note">JavaScript is required to submit the form. Public work lives at <a href="https://github.com/Sky2608" rel="noopener noreferrer nofollow" translate="no">github.com/Sky2608</a>.</p>
+          </noscript>
+
+          <p class="contact-trust">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3L4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            <span>Only public handle: <a href="https://github.com/Sky2608" target="_blank" rel="noopener noreferrer nofollow" translate="no">github.com/Sky2608</a> · No email published · I never discuss work over personal email.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><span translate="no">RP</span> · Münster · Hybrid across NRW &amp; Lower Saxony</span>
+      <span class="footer-links">
+        <a href="https://github.com/Sky2608" target="_blank" rel="noopener noreferrer nofollow" translate="no">GitHub</a>
+        <span aria-hidden="true">·</span>
         <span>Not indexed · No tracking</span>
-      </div>
-    </footer>
-  </div>
+      </span>
+    </div>
+  </footer>
 
-  <dialog id="case-sheet" class="case-sheet glass glass-strong" aria-labelledby="sheet-title">
+  <!-- ── Technical Deep-Dive Modal (<dialog>) ────────────────────────── -->
+  <dialog id="case-sheet" class="case-sheet" aria-labelledby="sheet-title">
     <div class="sheet-shell">
       <header class="sheet-header">
         <div class="sheet-meta-row">
-          <span class="chip chip-accent" id="sheet-badge">Pilot</span>
-          <span class="tile-date tabular-nums" id="sheet-date">2026 – Present</span>
+          <span class="dc-pill dc-pill-accent" id="sheet-badge">Pilot</span>
+          <span class="dc-year tabular-nums" id="sheet-date">2026 – Present</span>
         </div>
-        <button class="dock-icon-btn sheet-close" type="button" id="sheet-close" aria-label="Close case study">
+        <button class="sheet-close" type="button" id="sheet-close" aria-label="Close deep dive">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -573,8 +656,8 @@
       </div>
 
       <footer class="sheet-footer">
-        <div class="chip-row" id="sheet-tags"></div>
-        <a class="pill-btn pill-primary pill-btn-sm" id="sheet-cta" href="#" rel="noopener noreferrer nofollow" hidden>Open on GitHub ↗</a>
+        <div class="sheet-tags" id="sheet-tags"></div>
+        <a class="btn btn-dark btn-sm" id="sheet-cta" target="_blank" rel="noopener noreferrer nofollow" hidden>Open on GitHub ↗</a>
       </footer>
     </div>
   </dialog>
