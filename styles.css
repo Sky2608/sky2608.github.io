@@ -369,13 +369,13 @@ div[id="contact"] {
   flex: none;
 }
 
-.nav-social {
+.nav-profiles {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.social-icon-btn {
+.profile-icon-btn {
   width: 36px;
   height: 36px;
   border-radius: 999px;
@@ -390,7 +390,7 @@ div[id="contact"] {
   transition: transform 200ms var(--ease), color 180ms ease, border-color 180ms ease, background-color 180ms ease;
 }
 
-.social-icon-btn:hover {
+.profile-icon-btn:hover {
   transform: translateY(-2px);
   color: var(--accent);
   border-color: var(--accent-border);
@@ -458,7 +458,7 @@ div[id="contact"] {
   background: rgba(15, 23, 42, 0.05);
 }
 
-.mobile-socials {
+.mobile-profiles {
   margin-top: 6px;
   padding: 10px 6px 4px;
   border-top: 1px solid rgba(15, 23, 42, 0.08);
@@ -2284,7 +2284,7 @@ textarea.input {
 
 @media (max-width: 760px) {
   .nav-links,
-  .nav-social,
+  .nav-profiles,
   .nav-cta,
   .brand-meta {
     display: none;
