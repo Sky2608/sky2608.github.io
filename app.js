@@ -36,26 +36,59 @@
       'scroll',
       () => {
         const docH = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-        targetScroll = window.scrollY / docH;
+        const boost = window.innerWidth <= 760 ? 1.25 : 1.0;
+        targetScroll = (window.scrollY / docH) * boost;
       },
       { passive: true }
     );
 
-    if (FINE_POINTER && !REDUCED_MOTION) {
+    if (!REDUCED_MOTION) {
+      function setPointer(clientX, clientY, impulse) {
+        const nx = Math.max(0, Math.min(1, clientX / Math.max(window.innerWidth, 1)));
+        const ny = Math.max(0, Math.min(1, 1 - clientY / Math.max(window.innerHeight, 1)));
+        ptrX = nx;
+        ptrY = ny;
+        if (impulse) {
+          smoothX += (nx - smoothX) * 0.55;
+          smoothY += (ny - smoothY) * 0.55;
+          pushTrail(nx, ny, 0.92);
+          lastEmitX = smoothX;
+          lastEmitY = smoothY;
+        }
+      }
+
       window.addEventListener(
         'pointermove',
+        (event) => setPointer(event.clientX, event.clientY, false),
+        { passive: true }
+      );
+      window.addEventListener(
+        'pointerdown',
+        (event) => setPointer(event.clientX, event.clientY, true),
+        { passive: true }
+      );
+      window.addEventListener(
+        'touchstart',
         (event) => {
-          ptrX = event.clientX / Math.max(window.innerWidth, 1);
-          ptrY = 1 - event.clientY / Math.max(window.innerHeight, 1);
+          const t = event.touches && event.touches[0];
+          if (t) setPointer(t.clientX, t.clientY, true);
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        'touchmove',
+        (event) => {
+          const t = event.touches && event.touches[0];
+          if (t) setPointer(t.clientX, t.clientY, false);
         },
         { passive: true }
       );
     }
 
     function updatePhysics() {
-      smoothX += (ptrX - smoothX) * 0.06;
-      smoothY += (ptrY - smoothY) * 0.06;
-      smoothScroll += (targetScroll - smoothScroll) * 0.05;
+      smoothX += (ptrX - smoothX) * 0.08;
+      smoothY += (ptrY - smoothY) * 0.08;
+      smoothScroll += (targetScroll - smoothScroll) * 0.06;
 
       const dx = smoothX - lastEmitX;
       const dy = smoothY - lastEmitY;
@@ -72,9 +105,9 @@
     }
 
     function resizeCanvas() {
-      const scale = Math.min(window.devicePixelRatio || 1, 1.25) * 0.65;
-      const w = Math.max(320, Math.round(window.innerWidth * scale));
-      const h = Math.max(240, Math.round(window.innerHeight * scale));
+      const scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.72;
+      const w = Math.max(1, Math.round(window.innerWidth * scale));
+      const h = Math.max(1, Math.round(window.innerHeight * scale));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -105,7 +138,11 @@
       `;
 
       const fragSrc = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
         precision highp float;
+        #else
+        precision mediump float;
+        #endif
         uniform vec2 u_res;
         uniform float u_time;
         uniform float u_scroll;
@@ -153,18 +190,17 @@
         }
 
         void main() {
-          vec2 uv = gl_FragCoord.xy / u_res;
-          float aspect = u_res.x / max(u_res.y, 1.0);
-          vec2 p = (uv - 0.5) * vec2(aspect * 1.9, 1.9);
+          float minDim = max(min(u_res.x, u_res.y), 1.0);
+          vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / minDim * 1.95;
           p.y -= u_scroll * 0.9;
 
-          // Viscous pointer wake advection
+          // Viscous pointer & touch wake advection
           vec2 warp = vec2(0.0);
           float wakeGlow = 0.0;
           for (int i = 0; i < 8; i++) {
             vec3 tr = u_trail[i];
             if (tr.z > 0.004) {
-              vec2 tp = (tr.xy - 0.5) * vec2(aspect * 1.9, 1.9) - vec2(0.0, u_scroll * 0.9);
+              vec2 tp = (tr.xy * u_res - 0.5 * u_res) / minDim * 1.95 - vec2(0.0, u_scroll * 0.9);
               vec2 d = p - tp;
               float dist = dot(d, d);
               float influence = exp(-dist * 3.8) * tr.z;
@@ -750,15 +786,37 @@
   // ── Flashy Glass Specular Flare & 3D Micro-Tilt ────────────────────────
 
   function initFlashyGlass() {
-    if (!FINE_POINTER || REDUCED_MOTION) return;
+    if (REDUCED_MOTION) return;
     const cards = Array.from(document.querySelectorAll('[data-sheen]'));
 
     cards.forEach((card) => {
       const canTilt =
-        card.classList.contains('glass-preview') ||
-        card.classList.contains('dark-card') ||
-        card.classList.contains('light-card') ||
-        card.classList.contains('stat-card');
+        FINE_POINTER &&
+        (card.classList.contains('glass-preview') ||
+          card.classList.contains('dark-card') ||
+          card.classList.contains('light-card') ||
+          card.classList.contains('stat-card'));
+
+      if (!FINE_POINTER) {
+        let fadeTimer = null;
+        card.addEventListener(
+          'pointerdown',
+          (event) => {
+            const r = card.getBoundingClientRect();
+            const px = event.clientX - r.left;
+            const py = event.clientY - r.top;
+            card.style.setProperty('--mx', `${px.toFixed(1)}px`);
+            card.style.setProperty('--my', `${py.toFixed(1)}px`);
+            card.style.setProperty('--so', '1');
+            if (fadeTimer) window.clearTimeout(fadeTimer);
+            fadeTimer = window.setTimeout(() => {
+              card.style.setProperty('--so', '0');
+            }, 450);
+          },
+          { passive: true }
+        );
+        return;
+      }
 
       let raf = null;
       let ev = null;
