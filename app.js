@@ -399,89 +399,6 @@
     }
   }
 
-  // ── Plain-English Interactive Flow Strip (#work) ───────────────────────
-
-  const FLOW_STATES = {
-    everyday: {
-      prompt: '“How many active cases do we have in Germany?”',
-      caption: 'Checks live records read-only and explains how it got the number.',
-      badge: 'VERIFIED',
-      stepStates: ['is-active', 'is-active', 'is-active'],
-      announce: 'Everyday question: verified against live records and answered clearly.',
-    },
-    unclear: {
-      prompt: '“Show me the open ones”',
-      caption: 'Spots two possible meanings and asks which one you meant before guessing.',
-      badge: 'ASKS FIRST',
-      stepStates: ['is-active', 'is-warn', ''],
-      announce: 'Unclear question: pauses and asks which meaning you intended.',
-    },
-    unsafe: {
-      prompt: '“Delete old records”',
-      caption: 'Read-only by design — blocked automatically with zero changes made.',
-      badge: 'BLOCKED',
-      stepStates: ['is-active', 'is-block', ''],
-      announce: 'Unsafe request: blocked automatically with zero changes made.',
-    },
-  };
-
-  function initFlowStrip() {
-    const strip = document.getElementById('flow-strip');
-    const tabs = Array.from(document.querySelectorAll('[data-flow-tab]'));
-    const body = document.getElementById('flow-body');
-    const promptEl = document.getElementById('flow-prompt');
-    const captionEl = document.getElementById('flow-caption');
-    const badgeEl = document.getElementById('flow-badge');
-    const announcer = document.getElementById('flow-announcer');
-    const stepEls = [
-      document.getElementById('fstep-ask'),
-      document.getElementById('fstep-check'),
-      document.getElementById('fstep-answer'),
-    ];
-
-    if (!strip || !tabs.length || !body) return;
-
-    function selectFlow(key, btn, moveFocus) {
-      const data = FLOW_STATES[key];
-      if (!data) return;
-
-      strip.setAttribute('data-flow', key);
-      promptEl.textContent = data.prompt;
-      captionEl.textContent = data.caption;
-      badgeEl.textContent = data.badge;
-      body.setAttribute('aria-labelledby', btn.id);
-      if (announcer) announcer.textContent = data.announce;
-
-      stepEls.forEach((el, idx) => {
-        if (!el) return;
-        el.className = 'flow-step';
-        if (data.stepStates[idx]) el.classList.add(data.stepStates[idx]);
-      });
-
-      tabs.forEach((t) => {
-        const selected = t === btn;
-        t.setAttribute('aria-selected', String(selected));
-        t.setAttribute('tabindex', selected ? '0' : '-1');
-      });
-
-      if (moveFocus) btn.focus();
-    }
-
-    tabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => selectFlow(tab.getAttribute('data-flow-tab'), tab, false));
-      tab.addEventListener('keydown', (event) => {
-        let next = -1;
-        if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-        else if (event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
-        else if (event.key === 'Home') next = 0;
-        else if (event.key === 'End') next = tabs.length - 1;
-        if (next < 0) return;
-        event.preventDefault();
-        selectFlow(tabs[next].getAttribute('data-flow-tab'), tabs[next], true);
-      });
-    });
-  }
-
   // ── Interactive Career Path Tabs (#about) ──────────────────────────────
 
   const JOURNEY_ITEMS = [
@@ -1163,7 +1080,6 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initViscousFluid();
-    initFlowStrip();
     initJourneyTabs();
     initBeyondFilter();
     initPrinciples();
